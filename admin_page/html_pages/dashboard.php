@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="..//styles/dashboard.css">
+<link rel="stylesheet" href="../styles/dashboard.css">
 
 <?php 
 include 'main_file.php'; 

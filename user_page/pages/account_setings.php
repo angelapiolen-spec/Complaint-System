@@ -1,8 +1,65 @@
-<link rel="stylesheet" href="styles/account_settings.css">
+<?php
+require_once dirname(dirname(__DIR__)) . '/config.php';
+requireLogin();
+
+// ==========================
+// GET USER DATA
+// ==========================
+$user = [
+    'user_id' => '',
+    'full_name' => 'Guest User',
+    'email' => 'guest@example.com',
+    'phone_number' => 'N/A',
+    'room_number' => 'N/A',
+    'member_since' => 'N/A',
+];
+
+if (isset($_SESSION['user_id'])) {
+    $user_id = $_SESSION['user_id'];
+    $sql = "SELECT user_id, full_name, email, phone_number, room_number, created_at FROM users WHERE user_id = ?";
+    $params = array($user_id);
+    $stmt = sqlsrv_query($conn, $sql, $params);
+    
+    if ($stmt !== false) {
+        $user = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC);
+        if (!$user) {
+            $user = $_SESSION ?? $user;
+        } else {
+            // Format the date if it exists
+            if ($user['created_at']) {
+                $date = $user['created_at'];
+                $user['member_since'] = $date instanceof DateTime ? $date->format('F d, Y') : $user['created_at'];
+            }
+        }
+        sqlsrv_free_stmt($stmt);
+    }
+}
+
+$success_message = '';
+$error_message = '';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings - Complaint System</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="styles/account_settings.css">
+</head>
+<body>
 
 <div class="main-content">
     <h1 class="greeting">Account Settings</h1>
     <p class="subtitle">Welcome to your profile!</p>
+
+    <?php if ($success_message): ?>
+        <div class="alert alert-success"><?php echo htmlspecialchars($success_message); ?></div>
+    <?php endif; ?>
+
+    <?php if ($error_message): ?>
+        <div class="alert alert-error"><?php echo htmlspecialchars($error_message); ?></div>
+    <?php endif; ?>
 
     <div class="container">
         <!-- Profile Card -->
@@ -11,7 +68,7 @@
                 <div class="avatar-container">
                     <div class="avatar"><span class="material-symbols-rounded">person</span></div>
                 </div>
-                <h2 class="profile-name">John Doe</h2>
+                <h2 class="profile-name"><?php echo htmlspecialchars($user['full_name'] ?? 'User', ENT_QUOTES); ?></h2>
                 <div class="profile-role"><span class="material-symbols-rounded">account_circle</span>User</div>
             </div>
 
@@ -22,7 +79,7 @@
                         </div>
                         <div class="info-content">
                             <div class="info-label">Full Name</div>
-                            <div class="info-value">John Doe</div>
+                            <div class="info-value"><?php echo htmlspecialchars($user['full_name'] ?? 'N/A', ENT_QUOTES); ?></div>
                         </div>
                     </div>
 
@@ -32,7 +89,7 @@
                         </div>
                         <div class="info-content">
                             <div class="info-label">Email Address</div>
-                            <div class="info-value">john.doe@example.com</div>
+                            <div class="info-value"><?php echo htmlspecialchars($user['email'] ?? 'N/A', ENT_QUOTES); ?></div>
                         </div>
                     </div>
 
@@ -42,7 +99,7 @@
                         </div>
                         <div class="info-content">
                             <div class="info-label">Phone Number</div>
-                            <div class="info-value">09123456789</div>
+                            <div class="info-value"><?php echo htmlspecialchars($user['phone_number'] ?? 'N/A', ENT_QUOTES); ?></div>
                         </div>
                     </div>
 
@@ -52,7 +109,8 @@
                         </div>
                         <div class="info-content">
                             <div class="info-label">Room Number</div>
-                            <div class="info-value">301</div>
+                            <div class="info-value"><?php echo htmlspecialchars($user['room_number'] ?? 'N/A', ENT_QUOTES); ?></div>
+
                         </div>
 
                     </div>
@@ -63,7 +121,7 @@
                         </div>
                         <div class="info-content">
                             <div class="info-label">Member Since</div>
-                            <div class="info-value">3 years</div>
+                            <div class="info-value"><?php echo htmlspecialchars($user['member_since'] ?? 'N/A', ENT_QUOTES); ?></div>
                         </div>
                     </div>
 
@@ -106,10 +164,10 @@
                             <p class="action-subtitle">End your current session and return to the login page.</p>
                         </div>
                     </div>
-                    <button class="action-btn logout-btn" onclick="handleLogout()">
+                    <a class="action-btn logout-btn" href="<?php echo BASE_URL; ?>/user_page/logout.php">
                         <span class="material-symbols-rounded">logout</span>
                         Logout Now
-                    </button>
+                    </a>
                 </div>
 
                 <!-- Information -->
@@ -149,7 +207,7 @@
                     <span class="material-symbols-rounded">badge</span>
                     Name
                 </label>
-                <input type="text" class="form-input" id="profileName" value="John Doe">
+                <input type="text" class="form-input" id="profileName" value="<?php echo htmlspecialchars($user['full_name'] ?? '', ENT_QUOTES); ?>">
             </div>
 
             <div class="form-group">
@@ -157,7 +215,7 @@
                     <span class="material-symbols-rounded">email</span>
                     Email
                 </label>
-                <input type="email" class="form-input" id="profileEmail" value="john.doe@example.com">
+                <input type="email" class="form-input" id="profileEmail" value="<?php echo htmlspecialchars($user['email'] ?? '', ENT_QUOTES); ?>">
             </div>
 
             <div class="form-group">
@@ -165,7 +223,7 @@
                     <span class="material-symbols-rounded">phone</span>
                     Phone Number
                 </label>
-                <input type="tel" class="form-input" id="profilePhone" value="09123456789">
+                <input type="tel" class="form-input" id="profilePhone" value="<?php echo htmlspecialchars($user['phone_number'] ?? '', ENT_QUOTES); ?>">
             </div>
 
             <div class="form-group">
@@ -173,7 +231,7 @@
                     <span class="material-symbols-rounded">door_front</span>
                     Room Number
                 </label>
-                <input type="tel" class="form-input" id="roomNumber" value="301">
+                <input type="tel" class="form-input" id="roomNumber" value="<?php echo htmlspecialchars($user['room_number'] ?? '', ENT_QUOTES); ?>">
             </div>
 
             <div class="error-message" id="editError"></div>
@@ -278,7 +336,7 @@
                             <span class="material-symbols-rounded extras-icon">calendar_month</span>
                             <div>
                                 <div class="extras-item-title">Member Since</div>
-                                <div class="extras-item-value">January 15, 2024</div>
+                                <div class="extras-item-value"><?php echo htmlspecialchars($user['member_since'] ?? 'N/A', ENT_QUOTES); ?></div>
                             </div>
                         </div>
 
@@ -286,7 +344,7 @@
                             <span class="material-symbols-rounded extras-icon">schedule</span>
                             <div>
                                 <div class="extras-item-title">Last Login</div>
-                                <div class="extras-item-value">November 30, 2024 at 10:30 AM</div>
+                                <div class="extras-item-value">Today</div>
                             </div>
                         </div>
 
@@ -294,7 +352,7 @@
                             <span class="material-symbols-rounded extras-icon">badge</span>
                             <div>
                                 <div class="extras-item-title">Account ID</div>
-                                <div class="extras-item-value">CD-ID-01003</div>
+                                <div class="extras-item-value"><?php echo htmlspecialchars($user['user_id'] ?? 'N/A', ENT_QUOTES); ?></div>
                             </div>
                         </div>
                     </div>
@@ -311,7 +369,7 @@
                             <span class="material-symbols-rounded extras-icon">bar_chart</span>
                             <div>
                                 <div class="extras-item-title">Total Complaints Filed</div>
-                                <div class="extras-item-value">12 complaints</div>
+                                <div class="extras-item-value" id="complaintCount">--</div>
                             </div>
                         </div>
 
@@ -340,242 +398,14 @@
     </div>
 </div>
 
-
 <script>
-    // Validation Functions
-    function validateName(name) {
-        if (!name || name.trim().length === 0) {
-            return 'Name is required';
-        }
-        if (name.trim().length < 2) {
-            return 'Name must be at least 2 characters long';
-        }
-        if (name.trim().length > 100) {
-            return 'Name must not exceed 100 characters';
-        }
-        if (!/^[a-zA-Z\s'-]+$/.test(name)) {
-            return 'Name can only contain letters, spaces, hyphens, and apostrophes';
-        }
-        return null;
-    }
-
-    function validateEmail(email) {
-        if (!email || email.trim().length === 0) {
-            return 'Email is required';
-        }
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            return 'Please enter a valid email address';
-        }
-        return null;
-    }
-
-    function validatePhone(phone) {
-        if (!phone || phone.trim().length === 0) {
-            return 'Phone number is required';
-        }
-        // Philippine phone number format (09 or +639)
-        const phoneRegex = /^(09|\+639)\d{9}$/;
-        if (!phoneRegex.test(phone.replace(/\s|-/g, ''))) {
-            return 'Please enter a valid Philippine phone number (e.g., 09123456789)';
-        }
-        return null;
-    }
-
-    function validatePassword(password) {
-        if (!password || password.length === 0) {
-            return 'Password is required';
-        }
-        if (password.length < 8) {
-            return 'Password must be at least 8 characters long';
-        }
-        if (!/[A-Z]/.test(password)) {
-            return 'Password must contain at least one uppercase letter';
-        }
-        if (!/[a-z]/.test(password)) {
-            return 'Password must contain at least one lowercase letter';
-        }
-        if (!/[0-9]/.test(password)) {
-            return 'Password must contain at least one number';
-        }
-        return null;
-    }
-
-    function showError(elementId, message) {
-        const errorElement = document.getElementById(elementId);
-        errorElement.textContent = message;
-        errorElement.style.display = 'block';
-    }
-
-    function clearError(elementId) {
-        const errorElement = document.getElementById(elementId);
-        errorElement.textContent = '';
-        errorElement.style.display = 'none';
-    }
-
-    // Edit Profile Modal
-    function openEditModal() {
-        document.getElementById('editModal').classList.add('active');
-        clearError('editError');
-    }
-
-    function closeEditModal() {
-        document.getElementById('editModal').classList.remove('active');
-        clearError('editError');
-    }
-
-    function saveProfile() {
-        clearError('editError');
-        
-        const name = document.getElementById('profileName').value;
-        const email = document.getElementById('profileEmail').value;
-        const phone = document.getElementById('profilePhone').value;
-
-        // Validate all fields
-        const nameError = validateName(name);
-        if (nameError) {
-            showError('editError', nameError);
-            return;
-        }
-
-        const emailError = validateEmail(email);
-        if (emailError) {
-            showError('editError', emailError);
-            return;
-        }
-
-        const phoneError = validatePhone(phone);
-        if (phoneError) {
-            showError('editError', phoneError);
-            return;
-        }
-
-        // If all validations pass
-        alert('Profile updated successfully!');
-        closeEditModal();
-    }
-
-    // Change Password Modal
-    function openPasswordModal() {
-        document.getElementById('passwordModal').classList.add('active');
-        clearError('passwordError');
-        // Clear password fields
-        document.getElementById('currentPassword').value = '';
-        document.getElementById('newPassword').value = '';
-        document.getElementById('confirmPassword').value = '';
-    }
-
-    function closePasswordModal() {
-        document.getElementById('passwordModal').classList.remove('active');
-        clearError('passwordError');
-    }
-
-    function savePassword() {
-        clearError('passwordError');
-        
-        const currentPassword = document.getElementById('currentPassword').value;
-        const newPassword = document.getElementById('newPassword').value;
-        const confirmPassword = document.getElementById('confirmPassword').value;
-
-        // Validate current password
-        if (!currentPassword || currentPassword.length === 0) {
-            showError('passwordError', 'Current password is required');
-            return;
-        }
-
-        // Validate new password
-        const passwordError = validatePassword(newPassword);
-        if (passwordError) {
-            showError('passwordError', passwordError);
-            return;
-        }
-
-        // Check if new password is same as current
-        if (currentPassword === newPassword) {
-            showError('passwordError', 'New password must be different from current password');
-            return;
-        }
-
-        // Validate password confirmation
-        if (!confirmPassword || confirmPassword.length === 0) {
-            showError('passwordError', 'Please confirm your new password');
-            return;
-        }
-
-        if (newPassword !== confirmPassword) {
-            showError('passwordError', 'New password and confirmation do not match');
-            return;
-        }
-
-        // If all validations pass
-        alert('Password changed successfully!');
-        closePasswordModal();
-    }
-
-    // Logout
-    function handleLogout() {
-        if (confirm('Are you sure you want to logout?')) {
-            alert('Logging out...');
-            // Redirect logic would go here
-        }
-    }
-
-    // Close modal when clicking outside
-    document.getElementById('editModal').addEventListener('click', function(e) {
-        if (e.target === this) {
-            closeEditModal();
-        }
-    });
-
-    document.getElementById('passwordModal').addEventListener('click', function(e) {
-        if (e.target === this) {
-            closePasswordModal();
-        }
-    });
-
-    // Real-time validation (optional - remove if you prefer validation only on submit)
-    document.getElementById('profileName')?.addEventListener('blur', function() {
-        const error = validateName(this.value);
-        if (error) {
-            showError('editError', error);
-        } else {
-            clearError('editError');
-        }
-    });
-
-    document.getElementById('profileEmail')?.addEventListener('blur', function() {
-        const error = validateEmail(this.value);
-        if (error) {
-            showError('editError', error);
-        } else {
-            clearError('editError');
-        }
-    });
-
-    document.getElementById('profilePhone')?.addEventListener('blur', function() {
-        const error = validatePhone(this.value);
-        if (error) {
-            showError('editError', error);
-        } else {
-            clearError('editError');
-        }
-    });
-
-    // Extra Information Modal
-    function openExtrasModal() {
-        document.getElementById('extrasModal').classList.add('active');
-    }
-
-    function closeExtrasModal() {
-        document.getElementById('extrasModal').classList.remove('active');
-    }
-
-    // Close extras modal when clicking outside
-    document.getElementById('extrasModal')?.addEventListener('click', function(e) {
-        if (e.target === this) {
-            closeExtrasModal();
-        }
-    });
-    </script
+    // Make BASE_URL available to JS for absolute API calls
+    window.BASE_URL = '<?php echo BASE_URL; ?>';
+</script>
+<script src="js/account_settings.js" defer></script>
+<script>
+    // Pass user_id to JS for AJAX operations
+    const CURRENT_USER_ID = <?php echo json_encode($user['user_id'] ?? ''); ?>;
+</script>
 </body>
 </html>

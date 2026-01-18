@@ -83,6 +83,9 @@ function validateLogin() {
   if (email === "") {
     showError("login-email", "Email or username is required");
     valid = false;
+  } else if (email.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showError("login-email", "Please enter a valid email address");
+    valid = false;
   }
 
   if (password === "") {
@@ -145,9 +148,25 @@ function validateSignup() {
   if (email === "") {
     showError("signup-email", "Email is required");
     valid = false;
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showError("signup-email", "Please enter a valid email with @");
+    valid = false;
   }
+  
   if (pass === "") {
     showError("signup-password", "Password is required");
+    valid = false;
+  } else if (pass.length < 8) {
+    showError("signup-password", "Password must be at least 8 characters");
+    valid = false;
+  } else if (!/[A-Z]/.test(pass)) {
+    showError("signup-password", "Password must have at least 1 uppercase letter");
+    valid = false;
+  } else if (!/[a-z]/.test(pass)) {
+    showError("signup-password", "Password must have at least 1 lowercase letter");
+    valid = false;
+  } else if (!/[0-9]/.test(pass)) {
+    showError("signup-password", "Password must have at least 1 number");
     valid = false;
   }
   
@@ -165,6 +184,16 @@ function validateSignup() {
   if (room === "") {
     showError("signup-room", "Room number is required");
     valid = false;
+  } else if (!/^\d{3}$/.test(room)) {
+    showError("signup-room", "Room number must be a 3-digit number");
+    valid = false;
+  } else {
+    const num = parseInt(room, 10);
+    const allowed = (num >= 101 && num <= 106) || (num >= 201 && num <= 206);
+    if (!allowed) {
+      showError("signup-room", "Allowed rooms: 101–106 or 201–206");
+      valid = false;
+    }
   }
 
   if (!valid) {
@@ -179,19 +208,22 @@ function validateSignup() {
   formData.append('phone_number', phone);
   formData.append('room_number', room);
 
-  fetch('register.php', {
+  fetch('signup_handler.php', {
     method: 'POST',
-    body: formData
+    body: formData,
+    headers: {
+      'Accept': 'application/json'
+    }
   })
   .then(response => response.json())
   .then(data => {
     if (data.status === 'success') {
       alert('Account created successfully!');
-      showLoginForm();
+      window.location.href = data.redirect;
     } else {
       if (data.message.includes('Email')) {
         showError("signup-email", data.message);
-      } else if (data.message.includes('Room')) {
+      } else if (data.message.includes('Room') || data.message.includes('room')) {
         showError("signup-room", data.message);
       } else {
         alert(data.message);

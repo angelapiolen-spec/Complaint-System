@@ -51,14 +51,14 @@ body {
     bottom: 0;
     background: rgba(0, 0, 0, 0.3); /* Lighter, 30% opacity */
     backdrop-filter: none;
-    z-index: 2000;
+    z-index: 9999;
     align-items: center;
     justify-content: center;
     animation: fadeIn 0.3s ease;
 }
 
 .modal-overlay.active {
-    display: flex;
+    display: flex !important;
 }
 
 .modal-content {
@@ -331,6 +331,25 @@ body {
     background: #FEF2F2;
 }
 
+.apply-filters-btn {
+    background: transparent;
+    border: 2px solid #e5e7eb;
+    color: #6b7280;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+}
+
+.apply-filters-btn:hover {
+    border-color: #4CAF50;
+    color: #4CAF50;
+    background: #F1F8F4;
+}
+
 .filter-grid {
     display: flex;
     gap: 16px;
@@ -385,6 +404,26 @@ body {
 .filter-group select:hover {
     border-color: #90caf9;
 }
+
+/* ──────────────── FILTERING NO DATA TEXT ──────────────── */
+.empty-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+}
+
+.empty-message .material-symbols-rounded {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 10px;
+    opacity: 0.5;
+}
+
+.empty-message p {
+    margin: 0;
+    font-size: 14px;
+}
+
 /* ──────────────── KANBAN COLUMN ──────────────── */
 .kanban-container {
     display: grid;
@@ -502,6 +541,21 @@ body {
     transform: scale(1.05);
 }
 
+.card-header {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.card-actions {
+    display: flex;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
 .complaint-card {
     background: white;
     border: 1px solid #e5e7eb;
@@ -519,6 +573,37 @@ body {
 
 .complaint-card:hover .delete-btn {
     opacity: 1;
+}
+
+.complaint-card:hover .card-actions {
+    opacity: 1;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border: 1px solid #4CAF50;
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.action-btn:hover {
+    background: #4CAF50;
+    color: white;
+    transform: scale(1.05);
+}
+
+.action-btn.export {
+    border-color: #4CAF50;
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
 }
 
 .card-id {

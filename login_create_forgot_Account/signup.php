@@ -1,9 +1,3 @@
-<?php
-
-session_start();
-require "db_config.php";
-?>
-
 <form id="signupForm">
     <input type="text" name="username" placeholder="Username" required><br><br>
     <input type="email" name="email" placeholder="Email" required><br><br>
@@ -20,7 +14,10 @@ document.getElementById("signupForm").addEventListener("submit", function(e) {
 
     fetch("signup_handler.php", {
         method: "POST",
-        body: formData
+        body: formData,
+        headers: {
+            'Accept': 'application/json'
+        }
     })
     .then(res => res.json())
     .then(data => {

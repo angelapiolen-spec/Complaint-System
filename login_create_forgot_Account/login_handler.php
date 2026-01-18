@@ -1,11 +1,5 @@
 <?php
-// ---------------- DISPLAY ERRORS FOR DEBUGGING ----------------
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-// ---------------- START SESSION ----------------
-session_start();
-require "../db_config.php";
+require "../config.php";
 
 // ---------------- CHECK REQUEST METHOD ----------------
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -33,7 +27,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($user) {
         // ---------------- VERIFY PASSWORD ----------------
-        if (password_verify($password, $user['password'])) {
+        $storedHash = $user['password'];
+        if (is_resource($storedHash)) {
+            $storedHash = stream_get_contents($storedHash);
+        }
+        if (password_verify($password, $storedHash)) {
             // ---------------- LOGIN SUCCESS ----------------
             $_SESSION['user_id'] = $user['user_id'];
             $_SESSION['username'] = $user['full_name'];
@@ -44,7 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (strtolower($user['user_type']) === 'admin') {
                 echo "<script>window.location.href='/Complaint-System/admin_page/html_pages/dashboard.php';</script>";
             } else {
-                echo "<script>window.location.href='user_front.php';</script>";
+                echo "<script>window.location.href='/Complaint-System/user_page/index.php?page=home';</script>";
             }
             exit;
         } else {
