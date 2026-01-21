@@ -8,6 +8,7 @@
 session_start();
 
 // Include database connection
+
 require_once __DIR__ . '/db_config.php';
 
 // ========================================
