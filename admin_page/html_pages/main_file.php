@@ -8,6 +8,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
     <link rel="stylesheet" href="..//styles/main_navbar.css">
+    <?php if (!empty($pageCSS)): ?>
+    <link rel="stylesheet" href="<?php echo $pageCSS; ?>">
+    <?php endif; ?>
 </head>
 
 <body>
@@ -24,7 +27,7 @@
             <a href="../html_pages/dashboard.php" class="nav-link">Dashboard</a>
             <a href="../html_pages/manage_complaints.php" class="nav-link">Manage Complaints</a>
             <a href="../html_pages/manage_users.php" class="nav-link">Manage Users</a>
-            <a href="http://localhost/Complaint-System/admin_page/html_pages/admin_accountsettings.php" class="nav-link">Account Settings</a>
+            <a href="../html_pages/admin_accountsettings.php" class="nav-link">Account Settings</a>
         </nav>
 
 

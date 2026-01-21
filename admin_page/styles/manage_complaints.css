@@ -184,11 +184,30 @@ body {
     box-shadow: 0 6px 16px rgba(66, 165, 245, 0.3);
 }
 
-/* Filter form grid */
+/* Filter form grid*/
 .filter-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+/* ──────────────── FILTERING NO DATA TEXT ──────────────── */
+.empty-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+}
+
+.empty-message .material-symbols-rounded {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 10px;
+    opacity: 0.5;
+}
+
+.empty-message p {
+    margin: 0;
+    font-size: 14px;
 }
 
 /* ──────────────── KANBAN COLUMN ──────────────── */
@@ -471,6 +490,19 @@ body {
 
 @media (max-width: 1024px) {
     .kanban-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Make it responsive on smaller screens */
+@media (max-width: 1200px) {
+    .filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-grid {
         grid-template-columns: 1fr;
     }
 }

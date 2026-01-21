@@ -74,7 +74,7 @@ if ($sortDate == 'newest') {
 $users = getAllRows($conn, $userQuery, $userParams);
 ?>
 
-<link rel="stylesheet" href="../styles/manage_users.css">
+<link rel="stylesheet" href="..//styles/manage_users.css">
 <?php include 'main_file.php'; ?>
 
 <!-- Manage Users Page -->
@@ -86,8 +86,8 @@ $users = getAllRows($conn, $userQuery, $userParams);
     <?php if (isset($_GET['success'])): ?>
         <div style="background: #d4edda; color: #155724; padding: 12px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #c3e6cb;">
             <?php 
-                if ($_GET['success'] == 'admin_added') echo '✅ Admin successfully added!';
-                if ($_GET['success'] == 'user_deleted') echo '✅ User successfully deleted!';
+                if ($_GET['success'] == 'admin_added') echo 'âœ… Admin successfully added!';
+                if ($_GET['success'] == 'user_deleted') echo 'âœ… User successfully deleted!';
             ?>
         </div>
     <?php endif; ?>
@@ -95,12 +95,12 @@ $users = getAllRows($conn, $userQuery, $userParams);
     <?php if (isset($_GET['error'])): ?>
         <div style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f5c6cb;">
             <?php 
-                if ($_GET['error'] == 'empty_fields') echo '❌ All fields are required!';
-                if ($_GET['error'] == 'email_exists') echo '❌ Email already exists!';
-                if ($_GET['error'] == 'insert_failed') echo '❌ Failed to add admin!';
-                if ($_GET['error'] == 'cannot_delete_admin') echo '❌ Cannot delete admin accounts!';
-                if ($_GET['error'] == 'user_not_found') echo '❌ User not found!';
-                if ($_GET['error'] == 'delete_failed') echo '❌ Failed to delete user!';
+                if ($_GET['error'] == 'empty_fields') echo 'âŒ All fields are required!';
+                if ($_GET['error'] == 'email_exists') echo 'âŒ Email already exists!';
+                if ($_GET['error'] == 'insert_failed') echo 'âŒ Failed to add admin!';
+                if ($_GET['error'] == 'cannot_delete_admin') echo 'âŒ Cannot delete admin accounts!';
+                if ($_GET['error'] == 'user_not_found') echo 'âŒ User not found!';
+                if ($_GET['error'] == 'delete_failed') echo 'âŒ Failed to delete user!';
             ?>
         </div>
     <?php endif; ?>
@@ -405,44 +405,15 @@ $users = getAllRows($conn, $userQuery, $userParams);
     }
 
     // Modal Functions
-function openAddAdminModal() {
-    const modal = document.getElementById('addAdminModal');
-    modal.classList.add('active');
-    
-    // Prevent body scrolling
-    document.body.style.overflow = 'hidden';
-    
-    // Force lower z-index on navigation elements
-    const sidebar = document.querySelector('.sidebar');
-    const header = document.querySelector('header');
-    const nav = document.querySelector('nav');
-    const topNav = document.querySelector('.top-nav');
-    
-    if (sidebar) sidebar.style.zIndex = '1';
-    if (header) header.style.zIndex = '1';
-    if (nav) nav.style.zIndex = '1';
-    if (topNav) topNav.style.zIndex = '1';
-}
+    function openAddAdminModal() {
+        document.getElementById('addAdminModal').classList.add('active');
+    }
 
-function closeAddAdminModal() {
-    const modal = document.getElementById('addAdminModal');
-    modal.classList.remove('active');
-    clearError();
-    
-    // Restore body scrolling
-    document.body.style.overflow = '';
-    
-    // Restore z-index
-    const sidebar = document.querySelector('.sidebar');
-    const header = document.querySelector('header');
-    const nav = document.querySelector('nav');
-    const topNav = document.querySelector('.top-nav');
-    
-    if (sidebar) sidebar.style.zIndex = '';
-    if (header) header.style.zIndex = '';
-    if (nav) nav.style.zIndex = '';
-    if (topNav) topNav.style.zIndex = '';
-}
+    function closeAddAdminModal() {
+        document.getElementById('addAdminModal').classList.remove('active');
+        clearError();
+    }
+
 
     function showError(message) {
         const errorDiv = document.getElementById('editError');
@@ -494,47 +465,6 @@ function closeAddAdminModal() {
             return;
         }
     });
-
-function openAddAdminModal() {
-    const modal = document.getElementById('addAdminModal');
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
-    
-    // HIDE navigation completely
-    document.querySelectorAll('header, nav, .sidebar, .navbar').forEach(el => {
-        el.style.visibility = 'hidden';
-    });
-}
-
-function closeAddAdminModal() {
-    const modal = document.getElementById('addAdminModal');
-    modal.classList.remove('active');
-    clearError();
-    document.body.style.overflow = '';
-    
-    // SHOW navigation again
-    document.querySelectorAll('header, nav, .sidebar, .navbar').forEach(el => {
-        el.style.visibility = '';
-    });
-}
-
-// Close modal when clicking outside
-document.getElementById('addAdminModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeAddAdminModal();
-    }
-});
-
-// Close modal with Escape key
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        const modal = document.getElementById('addAdminModal');
-        if (modal.classList.contains('active')) {
-            closeAddAdminModal();
-        }
-    }
-});
-
 </script>
 
 <?php
