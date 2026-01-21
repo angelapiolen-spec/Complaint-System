@@ -36,28 +36,33 @@
                 </div>
 
                 <div class="filter-group">
-                    <label for="filter-date">Specific Date</label>
-                    <input type="date" id="filter-date">
-                </div>
-
-                <div class="filter-group">
-                    <label for="monthFilter">Monthly</label>
-                    <select id="monthFilter">
-                        <option value="all">All Months</option>
-                        <option value="january">January 2025</option>
-                        <option value="february">February 2025</option>
-                        <option value="march">March 2025</option>
-                        <option value="april">April 2025</option>
-                        <option value="may">May 2025</option>
-                        <option value="june">June 2025</option>
-                        <option value="july">July 2025</option>
-                        <option value="august">August 2025</option>
-                        <option value="september">September 2025</option>
-                        <option value="october">October 2025</option>
-                        <option value="november">November 2025</option>
-                        <option value="december">December 2025</option>
+                    <label for="filter-month">Month</label>
+                    <select id="filter-month">
+                        <option value="">All Months</option>
+                        <option value="Jan">January</option>
+                        <option value="Feb">February</option>
+                        <option value="Mar">March</option>
+                        <option value="Apr">April</option>
+                        <option value="May">May</option>
+                        <option value="Jun">June</option>
+                        <option value="Jul">July</option>
+                        <option value="Aug">August</option>
+                        <option value="Sep">September</option>
+                        <option value="Oct">October</option>
+                        <option value="Nov">November</option>
+                        <option value="Dec">December</option>
                     </select>
                 </div>
+                <div class="filter-group">
+                    <label for="filter-year">Year</label>
+                    <select id="filter-year">
+                        <option value="">All Years</option>
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                    </select>
+                </div>
+                
             </div>
         </div>
 
@@ -205,10 +210,119 @@
     </div>
 
     <script>
+        // Get all complaint cards
+        function getAllComplaintCards() {
+            return document.querySelectorAll('.complaint-card');
+        }
+
+        // Search by name
+        document.getElementById('searchInput').addEventListener('input', function() {
+            applyFilters();
+        });
+
+        // Filter by complaint type
+        document.getElementById('filter-type').addEventListener('change', function() {
+            applyFilters();
+        });
+
+        // Filter by month
+        document.getElementById('filter-month').addEventListener('change', function() {
+            applyFilters();
+        });
+
+        // Filter by year
+        document.getElementById('filter-year').addEventListener('change', function() {
+            applyFilters();
+        });
+
+        // Main filter function
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const selectedType = document.getElementById('filter-type').value.toLowerCase();
+            const selectedMonth = document.getElementById('filter-month').value;
+            const selectedYear = document.getElementById('filter-year').value;
+            
+            const cards = getAllComplaintCards();
+            
+            cards.forEach(card => {
+                let showCard = true;
+                
+                // Filter by search name
+                if (searchTerm !== '') {
+                    const tenantName = card.querySelector('.card-info span:nth-child(2)').textContent.toLowerCase();
+                    if (!tenantName.includes(searchTerm)) {
+                        showCard = false;
+                    }
+                }
+                
+                // Filter by type
+                if (selectedType !== '') {
+                    const typeBadge = card.querySelector('.type-badge').textContent.toLowerCase();
+                    if (typeBadge !== selectedType) {
+                        showCard = false;
+                    }
+                }
+                
+                // Filter by month and year
+                if (selectedMonth !== '' || selectedYear !== '') {
+                    const cardDate = card.querySelector('.card-date').textContent;
+                    const dateMatch = cardDate.match(/(\w{3}) \d{1,2}, (\d{4})/);
+                    if (dateMatch) {
+                        const cardMonth = dateMatch[1];
+                        const cardYear = dateMatch[2];
+                        
+                        if (selectedMonth !== '' && cardMonth !== selectedMonth) {
+                            showCard = false;
+                        }
+                        
+                        if (selectedYear !== '' && cardYear !== selectedYear) {
+                            showCard = false;
+                        }
+                    }
+                }
+                
+                card.style.display = showCard ? 'block' : 'none';
+            });
+            
+            updateComplaintCount();
+        }
+
+        // Clear all filters
         function clearFilters() {
             document.getElementById('searchInput').value = '';
             document.getElementById('filter-type').value = '';
-            document.getElementById('filter-date').value = '';
-            document.getElementById('monthFilter').value = 'all';
+            document.getElementById('filter-month').value = '';
+            document.getElementById('filter-year').value = '';
+            applyFilters();
+        }
+
+        // Update column count and show empty message
+        function updateComplaintCount() {
+            const column = document.querySelector('.kanban-column');
+            const cards = column.querySelectorAll('.complaint-card');
+            let visibleCount = 0;
+            
+            cards.forEach(card => {
+                if (card.style.display !== 'none') {
+                    visibleCount++;
+                }
+            });
+            
+            column.querySelector('.column-count').textContent = visibleCount;
+            
+            // Show/hide empty message
+            const cardsContainer = column.querySelector('.kanban-cards');
+            let emptyMessage = column.querySelector('.empty-message');
+            
+            if (visibleCount === 0) {
+                if (!emptyMessage) {
+                    emptyMessage = document.createElement('div');
+                    emptyMessage.className = 'empty-message';
+                    emptyMessage.innerHTML = '<span class="material-symbols-rounded">inbox</span><p>No complaints found</p>';
+                    cardsContainer.appendChild(emptyMessage);
+                }
+            } else {
+                if (emptyMessage) emptyMessage.remove();
+            }
         }
     </script>

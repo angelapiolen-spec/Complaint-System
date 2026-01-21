@@ -10,6 +10,7 @@ body {
     color: #0a1128;
 }
 
+
 /* ──────────────── MAIN CONTENT ──────────────── */
 .main-content {
     padding: 40px;
@@ -337,6 +338,24 @@ body {
     margin-top: 4px;
 }
 
+/* ──────────────── FILTERING NO DATA TEXT ──────────────── */
+.empty-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+}
+
+.empty-message .material-symbols-rounded {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 10px;
+    opacity: 0.5;
+}
+
+.empty-message p {
+    margin: 0;
+    font-size: 14px;
+}
 
 /* ──────────────── KANBAN / USERS CARDS ──────────────── */
 .kanban-container {

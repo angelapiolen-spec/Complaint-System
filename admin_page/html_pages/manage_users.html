@@ -1,5 +1,6 @@
 <link rel="stylesheet" href="styles/manage_users.css">
 
+<!-- Second push -->
     <!-- Manage Users Page -->
     <div id="users-page" class="main-content">
         <h1 class="greeting">Manage Users</h1>
@@ -639,4 +640,148 @@
             card.style.animationDelay = `${index * 0.05}s`;
         });
     });
+
+    // Get all user and admin cards
+    function getAllCards() {
+        return document.querySelectorAll('.user-card');
+    }
+
+    // Search by name
+    document.getElementById('searchInput').addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const cards = getAllCards();
+        
+        cards.forEach(card => {
+            const name = card.querySelector('.info-value').textContent.toLowerCase();
+            if (name.includes(searchTerm)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        
+        updateColumnCounts();
+    });
+
+    // Sort by name (A-Z or Z-A)
+    document.getElementById('sortAlphabetSelect').addEventListener('change', function() {
+        const order = this.value;
+        const columns = document.querySelectorAll('.kanban-cards');
+        
+        columns.forEach(column => {
+            const cards = Array.from(column.querySelectorAll('.user-card'));
+            
+            cards.sort((a, b) => {
+                const nameA = a.querySelector('.info-value').textContent.toLowerCase();
+                const nameB = b.querySelector('.info-value').textContent.toLowerCase();
+                
+                if (order === 'az') {
+                    return nameA.localeCompare(nameB);
+                } else {
+                    return nameB.localeCompare(nameA);
+                }
+            });
+            
+            cards.forEach(card => column.appendChild(card));
+        });
+    });
+
+    // Filter by room number
+    document.getElementById('sortRoomnumberselect').addEventListener('change', function() {
+        const selectedRoom = this.value;
+        const cards = getAllCards();
+        
+        cards.forEach(card => {
+            const roomRow = Array.from(card.querySelectorAll('.info-row')).find(row => 
+                row.querySelector('.info-label')?.textContent === 'Room No.:'
+            );
+            
+            if (!roomRow) {
+                // This is an admin card (no room number)
+                card.style.display = selectedRoom === '' ? 'block' : 'none';
+            } else {
+                const roomNumber = roomRow.querySelector('.info-value').textContent;
+                if (selectedRoom === '' || roomNumber === selectedRoom) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            }
+        });
+        
+        updateColumnCounts();
+    });
+
+    // Sort by date joined
+    document.getElementById('sortDateSelect').addEventListener('change', function() {
+        const order = this.value;
+        const columns = document.querySelectorAll('.kanban-cards');
+        
+        columns.forEach(column => {
+            const cards = Array.from(column.querySelectorAll('.user-card'));
+            
+            cards.sort((a, b) => {
+                const dateA = new Date(a.querySelector('.info-row:last-child .info-value').textContent);
+                const dateB = new Date(b.querySelector('.info-row:last-child .info-value').textContent);
+                
+                if (order === 'newest') {
+                    return dateB - dateA;
+                } else {
+                    return dateA - dateB;
+                }
+            });
+            
+            cards.forEach(card => column.appendChild(card));
+        });
+    });
+
+    // Update column counts
+    function updateColumnCounts() {
+        const adminColumn = document.querySelector('.kanban-column:first-child');
+        const userColumn = document.querySelector('.kanban-column:last-child');
+        
+        const visibleAdmins = adminColumn.querySelectorAll('.user-card[style="display: block;"], .user-card:not([style*="display: none"])').length;
+        const visibleUsers = userColumn.querySelectorAll('.user-card[style="display: block;"], .user-card:not([style*="display: none"])').length;
+        
+        adminColumn.querySelector('.column-count').textContent = visibleAdmins;
+        userColumn.querySelector('.column-count').textContent = visibleUsers;
+    }
+
+    // Update column counts and show empty messages
+    function updateColumnCounts() {
+        const adminColumn = document.querySelector('.kanban-column:first-child');
+        const userColumn = document.querySelector('.kanban-column:last-child');
+        
+        const visibleAdmins = adminColumn.querySelectorAll('.user-card[style="display: block;"], .user-card:not([style*="display: none"])').length;
+        const visibleUsers = userColumn.querySelectorAll('.user-card[style="display: block;"], .user-card:not([style*="display: none"])').length;
+        
+        adminColumn.querySelector('.column-count').textContent = visibleAdmins;
+        userColumn.querySelector('.column-count').textContent = visibleUsers;
+        
+        // Show/hide empty messages for admin column
+        let adminEmpty = adminColumn.querySelector('.empty-message');
+        if (visibleAdmins === 0) {
+            if (!adminEmpty) {
+                adminEmpty = document.createElement('div');
+                adminEmpty.className = 'empty-message';
+                adminEmpty.innerHTML = '<span class="material-symbols-rounded">inbox</span><p>No administrators found</p>';
+                adminColumn.querySelector('.kanban-cards').appendChild(adminEmpty);
+            }
+        } else {
+            if (adminEmpty) adminEmpty.remove();
+        }
+        
+        // Show/hide empty messages for user column
+        let userEmpty = userColumn.querySelector('.empty-message');
+        if (visibleUsers === 0) {
+            if (!userEmpty) {
+                userEmpty = document.createElement('div');
+                userEmpty.className = 'empty-message';
+                userEmpty.innerHTML = '<span class="material-symbols-rounded">inbox</span><p>No users found</p>';
+                userColumn.querySelector('.kanban-cards').appendChild(userEmpty);
+            }
+        } else {
+            if (userEmpty) userEmpty.remove();
+        }
+    }
 </script>
