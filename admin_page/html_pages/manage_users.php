@@ -102,8 +102,12 @@ $users = getAllRows($conn, $userQuery, $userParams);
         <div style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #f5c6cb;">
             <?php 
                 if ($_GET['error'] == 'empty_fields') echo 'âŒ All fields are required!';
-                if ($_GET['error'] == 'email_exists') echo 'âŒ Email already exists!';
-                if ($_GET['error'] == 'insert_failed') echo 'âŒ Failed to add admin!';
+                if ($_GET['error'] == 'invalid_email') echo '❌ Invalid email format!';
+                if ($_GET['error'] == 'invalid_phone') echo '❌ Invalid phone number! Must be 11 digits starting with 09.';
+                if ($_GET['error'] == 'weak_password') echo '❌ Password must be at least 8 characters long!';
+                if ($_GET['error'] == 'email_exists') echo '❌ Email already exists!';
+                if ($_GET['error'] == 'room_generation_failed') echo '❌ Failed to generate unique admin ID. Please try again.';
+                if ($_GET['error'] == 'insert_failed') echo '❌ Failed to add admin! Please try again or contact support.';
                 if ($_GET['error'] == 'cannot_delete_admin') echo 'âŒ Cannot delete admin accounts!';
                 if ($_GET['error'] == 'user_not_found') echo 'âŒ User not found!';
                 if ($_GET['error'] == 'delete_failed') echo 'âŒ Failed to delete user!';
