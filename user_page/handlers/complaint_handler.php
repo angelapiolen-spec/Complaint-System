@@ -27,17 +27,18 @@ if (empty($description) || strlen($description) < 10) {
     exit;
 }
 
-// Get user's room number
-$room_sql = "SELECT room_number, full_name FROM users WHERE user_id = ?";
+// ✅ FIXED: Get user's room number with brackets and full path
+$room_sql = "SELECT [room_number], [full_name] 
+             FROM [complaint_db].[dbo].[users] 
+             WHERE [user_id] = ?";
 $room_stmt = sqlsrv_query($conn, $room_sql, [$user_id]);
 $user_data = sqlsrv_fetch_array($room_stmt, SQLSRV_FETCH_ASSOC);
 $room_number = $user_data['room_number'] ?? 'Unknown';
 $full_name = $user_data['full_name'] ?? 'User';
 
-// Generate next complaint ID as C<number>, globally unique
-// Use table lock hints to reduce race conditions when getting MAX
-$next_sql = "SELECT ISNULL(MAX(TRY_CONVERT(INT, SUBSTRING(complaint_id, 2, 50))), 0) + 1 AS next_num 
-             FROM complaints WITH (UPDLOCK, HOLDLOCK)";
+// ✅ FIXED: Generate next complaint ID with full path
+$next_sql = "SELECT ISNULL(MAX(TRY_CONVERT(INT, SUBSTRING([complaint_id], 2, 50))), 0) + 1 AS next_num 
+             FROM [complaint_db].[dbo].[complaints] WITH (UPDLOCK, HOLDLOCK)";
 $next_stmt = sqlsrv_query($conn, $next_sql);
 $next_num = 1;
 if ($next_stmt !== false) {
@@ -47,14 +48,14 @@ if ($next_stmt !== false) {
     }
     sqlsrv_free_stmt($next_stmt);
 }
-// We will pick a non-existing ID by checking existence and retrying if needed
 $generatedId = 'C' . $next_num;
 
 // Begin transaction to prevent race conditions
 sqlsrv_begin_transaction($conn);
 
-// Insert complaint - use generated complaint_id (e.g., C1, C2, ...)
-$insert_sql = "INSERT INTO complaints (complaint_id, user_id, room_number, tenant_name, complaint_type, description, status, created_date, last_updated) 
+// ✅ FIXED: Insert complaint with brackets and full path
+$insert_sql = "INSERT INTO [complaint_db].[dbo].[complaints] 
+               ([complaint_id], [user_id], [room_number], [tenant_name], [complaint_type], [description], [status], [created_date], [last_updated]) 
                VALUES (?, ?, ?, ?, ?, ?, ?, GETDATE(), GETDATE())";
 $params = [
     $generatedId,
@@ -66,8 +67,10 @@ $params = [
     'pending'
 ];
 
-// Ensure the generatedId does not exist globally; if it does, bump until free
-$exists_sql = "SELECT 1 FROM complaints WITH (UPDLOCK, HOLDLOCK) WHERE complaint_id = ?";
+// ✅ FIXED: Check if complaint_id exists with brackets and full path
+$exists_sql = "SELECT 1 
+               FROM [complaint_db].[dbo].[complaints] WITH (UPDLOCK, HOLDLOCK) 
+               WHERE [complaint_id] = ?";
 $check_stmt = sqlsrv_query($conn, $exists_sql, [$generatedId]);
 if ($check_stmt !== false && sqlsrv_fetch_array($check_stmt, SQLSRV_FETCH_ASSOC)) {
     // if exists, increment until free (limited loop to avoid infinite)

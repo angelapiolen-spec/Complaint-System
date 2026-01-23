@@ -191,6 +191,38 @@ body {
     gap: 16px;
 }
 
+
+/* Filter form grid*/
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+
+/* ──────────────── FILTERING NO DATA TEXT ──────────────── */
+.empty-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+}
+
+
+.empty-message .material-symbols-rounded {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 10px;
+    opacity: 0.5;
+}
+
+
+.empty-message p {
+    margin: 0;
+    font-size: 14px;
+}
+
+
+
 /* ──────────────── KANBAN COLUMN ──────────────── */
 .kanban-container {
     display: grid;

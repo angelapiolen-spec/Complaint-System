@@ -1,4 +1,4 @@
-  <?php
+<?php
 require_once dirname(dirname(__DIR__)) . '/config.php';
 
 // Check if user is logged in
@@ -13,13 +13,14 @@ $filter_type = isset($_GET['type']) ? trim($_GET['type']) : '';
 $filter_month = isset($_GET['month']) ? trim($_GET['month']) : '';
 $filter_year = isset($_GET['year']) ? trim($_GET['year']) : '';
 
-$sql = "SELECT complaint_id, room_number, tenant_name, complaint_type, description, status, created_date, last_updated 
-        FROM complaints 
-        WHERE user_id = ?";
+// ✅ FIXED: Added brackets and full table path
+$sql = "SELECT [complaint_id], [room_number], [tenant_name], [complaint_type], [description], [status], [created_date], [last_updated] 
+        FROM [complaint_db].[dbo].[complaints] 
+        WHERE [user_id] = ?";
 $params = [$user_id];
 
 if ($filter_type !== '') {
-    $sql .= " AND complaint_type = ?";
+    $sql .= " AND [complaint_type] = ?";
     $params[] = $filter_type;
 }
 
@@ -31,17 +32,17 @@ if ($filter_month !== '') {
     $month_num = $months[$month_name] ?? null;
     
     if ($month_num) {
-        $sql .= " AND MONTH(created_date) = ?";
+        $sql .= " AND MONTH([created_date]) = ?";
         $params[] = $month_num;
     }
 }
 
 if ($filter_year !== '') {
-    $sql .= " AND YEAR(created_date) = ?";
+    $sql .= " AND YEAR([created_date]) = ?";
     $params[] = (int)$filter_year;
 }
 
-$sql .= " ORDER BY created_date DESC";
+$sql .= " ORDER BY [created_date] DESC";
 $stmt = sqlsrv_query($conn, $sql, $params);
 
 if ($stmt === false) {

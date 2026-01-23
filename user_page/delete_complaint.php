@@ -46,8 +46,10 @@ $user_id = $_SESSION['user_id'];
 // Log for debugging
 error_log("Delete attempt: complaint_id=$complaint_id, user_id=$user_id");
 
-// Verify the complaint belongs to the user
-$sql = "SELECT complaint_id FROM complaints WHERE complaint_id = ? AND user_id = ?";
+// ✅ FIXED: Verify the complaint belongs to the user with brackets and full path
+$sql = "SELECT [complaint_id] 
+        FROM [complaint_db].[dbo].[complaints] 
+        WHERE [complaint_id] = ? AND [user_id] = ?";
 $stmt = sqlsrv_query($conn, $sql, [$complaint_id, $user_id]);
 
 if ($stmt === false) {
@@ -66,8 +68,9 @@ if (!$complaint) {
     exit;
 }
 
-// Delete the complaint
-$delete_sql = "DELETE FROM complaints WHERE complaint_id = ? AND user_id = ?";
+// ✅ FIXED: Delete the complaint with brackets and full path
+$delete_sql = "DELETE FROM [complaint_db].[dbo].[complaints] 
+               WHERE [complaint_id] = ? AND [user_id] = ?";
 $delete_stmt = sqlsrv_query($conn, $delete_sql, [$complaint_id, $user_id]);
 
 if ($delete_stmt !== false) {

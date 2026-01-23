@@ -53,7 +53,10 @@ function handleUpdateProfile() {
         return ['success' => false, 'message' => 'Invalid room number. Allowed: 101–106 or 201–206'];
     }
     
-    $sql = "UPDATE users SET full_name = ?, email = ?, phone_number = ?, room_number = ? WHERE user_id = ?";
+    // ✅ FIXED: Added brackets and full table path
+    $sql = "UPDATE [complaint_db].[dbo].[users] 
+            SET [full_name] = ?, [email] = ?, [phone_number] = ?, [room_number] = ? 
+            WHERE [user_id] = ?";
     $params = array($full_name, $email, $phone_number, $room_number, $user_id);
     
     $stmt = sqlsrv_query($conn, $sql, $params);
@@ -84,8 +87,10 @@ function handleChangePassword() {
         return ['success' => false, 'message' => 'Database connection failed'];
     }
     
-    // Fetch current password hash
-    $sql = "SELECT password FROM users WHERE user_id = ?";
+    // ✅ FIXED: Added brackets and full table path
+    $sql = "SELECT [password] 
+            FROM [complaint_db].[dbo].[users] 
+            WHERE [user_id] = ?";
     $params = array($user_id);
     $stmt = sqlsrv_query($conn, $sql, $params);
     
@@ -108,8 +113,10 @@ function handleChangePassword() {
     // Hash new password
     $hashed_password = password_hash($new_password, PASSWORD_BCRYPT);
     
-    // Update password
-    $sql = "UPDATE users SET password = ? WHERE user_id = ?";
+    // ✅ FIXED: Added brackets and full table path
+    $sql = "UPDATE [complaint_db].[dbo].[users] 
+            SET [password] = ? 
+            WHERE [user_id] = ?";
     $params = array($hashed_password, $user_id);
     
     $stmt = sqlsrv_query($conn, $sql, $params);
@@ -135,7 +142,10 @@ function handleGetComplaintCount() {
         return ['success' => true, 'count' => 0];
     }
     
-    $sql = "SELECT COUNT(*) as count FROM complaints WHERE user_id = ?";
+    // ✅ FIXED: Added brackets and full table path
+    $sql = "SELECT COUNT(*) as count 
+            FROM [complaint_db].[dbo].[complaints] 
+            WHERE [user_id] = ?";
     $params = array($user_id);
     $stmt = sqlsrv_query($conn, $sql, $params);
     

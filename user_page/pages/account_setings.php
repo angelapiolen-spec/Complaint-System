@@ -16,7 +16,11 @@ $user = [
 
 if (isset($_SESSION['user_id'])) {
     $user_id = $_SESSION['user_id'];
-    $sql = "SELECT user_id, full_name, email, phone_number, room_number, created_at FROM users WHERE user_id = ?";
+    
+    // ✅ FIXED: Added brackets and full table path
+    $sql = "SELECT [user_id], [full_name], [email], [phone_number], [room_number], [created_at] 
+            FROM [complaint_db].[dbo].[users] 
+            WHERE [user_id] = ?";
     $params = array($user_id);
     $stmt = sqlsrv_query($conn, $sql, $params);
     

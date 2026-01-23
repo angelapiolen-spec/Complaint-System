@@ -11,28 +11,30 @@ $db_complaints = [];
 $user_id = $user['user_id'] ?? $user['id'] ?? null;
 
 if ($user_id) {
-    $sql = "SELECT complaint_id, user_id, complaint_type, description, status, created_date, last_updated, admin_notes
-            FROM complaints WHERE user_id = ? AND status = 'resolved'";
+    // ✅ FIXED: Added brackets and full table path
+    $sql = "SELECT [complaint_id], [user_id], [complaint_type], [description], [status], [created_date], [last_updated], [admin_notes]
+            FROM [complaint_db].[dbo].[complaints] 
+            WHERE [user_id] = ? AND [status] = 'resolved'";
     $params = [$user_id];
 
     if (!empty($filter_type)) {
-        $sql .= " AND complaint_type = ?";
+        $sql .= " AND [complaint_type] = ?";
         $params[] = $filter_type;
     }
 
     if (!empty($filter_month)) {
         // Convert month name to number (January = 1, February = 2, etc.)
         $month_num = (int)date('m', strtotime($filter_month));
-        $sql .= " AND MONTH(created_date) = ?";
+        $sql .= " AND MONTH([created_date]) = ?";
         $params[] = $month_num;
     }
 
     if (!empty($filter_year)) {
-        $sql .= " AND YEAR(created_date) = ?";
+        $sql .= " AND YEAR([created_date]) = ?";
         $params[] = (int)$filter_year;
     }
 
-    $sql .= " ORDER BY COALESCE(last_updated, created_date) DESC, created_date DESC";
+    $sql .= " ORDER BY COALESCE([last_updated], [created_date]) DESC, [created_date] DESC";
 
     $stmt = sqlsrv_query($conn, $sql, $params);
     if ($stmt !== false) {
@@ -219,7 +221,7 @@ $total_complaints = count($filtered_complaints);
                                         <span class="material-symbols-rounded">delete</span>
                                         Delete
                                     </button>
-                                    <button class="action-btn export" onclick="exportToPDF(<?php echo htmlspecialchars($complaint['complaint_id']); ?>)">
+                                    <button class="action-btn export" onclick="exportToPDF('<?php echo htmlspecialchars($complaint['complaint_id']); ?>')">
                                         <span class="material-symbols-rounded">download</span>
                                         Export PDF
                                     </button>

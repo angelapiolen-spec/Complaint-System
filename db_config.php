@@ -4,50 +4,88 @@
 // File: db_config.php
 // ========================================
 
+// Configure sqlsrv to NOT treat warnings as errors
+sqlsrv_configure("WarningsReturnAsErrors", 0);
+
 $serverName = isset($GLOBALS['SQL_SERVER']) && $GLOBALS['SQL_SERVER'] ? $GLOBALS['SQL_SERVER'] : "localhost\\SQLEXPRESS";
 $databaseName = isset($GLOBALS['SQL_DATABASE']) && $GLOBALS['SQL_DATABASE'] ? $GLOBALS['SQL_DATABASE'] : "complaint_db";
+
+function tryWindowsAuth($serverName, $databaseName) {
+    $opts = array(
+        "Database" => $databaseName
+    );
+    $conn = sqlsrv_connect($serverName, $opts);
+    
+    // Even if there are warnings, check if connection is valid
+    if ($conn !== false) {
+        return $conn;
+    }
+    
+    return false;
+}
 
 function trySqlAuth($serverName, $databaseName) {
     $opts = array(
         "Database" => $databaseName,
         "UID" => "complaint_user",
-        "PWD" => "ComplaintApp@2026",
-        "TrustServerCertificate" => true,
-        "Encrypt" => false,
-        "CharacterSet" => "UTF-8",
-        "MultipleActiveResultSets" => true,
+        "PWD" => "ComplaintApp@2026"
     );
-    return sqlsrv_connect($serverName, $opts);
+    $conn = sqlsrv_connect($serverName, $opts);
+    
+    if ($conn !== false) {
+        return $conn;
+    }
+    
+    return false;
 }
 
-function tryWindowsAuth($serverName, $databaseName) {
-    $opts = array(
-        "Database" => $databaseName,
-        "TrustServerCertificate" => true,
-        "Encrypt" => false,
-        "CharacterSet" => "UTF-8",
-        "MultipleActiveResultSets" => true,
-    );
-    return sqlsrv_connect($serverName, $opts);
-}
+// Try Windows Authentication first
+$conn = tryWindowsAuth($serverName, $databaseName);
 
-$conn = trySqlAuth($serverName, $databaseName);
-if (!$conn) {
-    $GLOBALS['DB_ERROR_SQLAUTH'] = sqlsrv_errors();
-    $conn = tryWindowsAuth($serverName, $databaseName);
-    if (!$conn) {
-        $GLOBALS['DB_ERROR_WINAUTH'] = sqlsrv_errors();
+if ($conn === false) {
+    // Try SQL Authentication as fallback
+    $conn = trySqlAuth($serverName, $databaseName);
+    
+    if ($conn === false) {
+        // Both failed, show error
+        $winErrors = sqlsrv_errors(SQLSRV_ERR_ERRORS); // Only errors, not warnings
+        $sqlErrors = sqlsrv_errors(SQLSRV_ERR_ERRORS);
+        
+        echo "<!DOCTYPE html>
+        <html>
+        <head>
+            <title>Database Connection Error</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+                .error-box { background: white; padding: 20px; border-left: 4px solid #d32f2f; margin: 20px 0; }
+                .error-title { color: #d32f2f; font-size: 20px; margin-bottom: 10px; }
+            </style>
+        </head>
+        <body>
+            <div class='error-box'>
+                <div class='error-title'>⚠️ Database Connection Failed</div>
+                <p>Unable to connect to SQL Server.</p>
+                <p>Server: <code>{$serverName}</code> | Database: <code>{$databaseName}</code></p>
+                <p><strong>Please check:</strong></p>
+                <ul>
+                    <li>SQL Server is running</li>
+                    <li>Database '{$databaseName}' exists</li>
+                    <li>Windows user has access rights</li>
+                </ul>
+            </div>
+        </body>
+        </html>";
+        die();
     }
 }
 
-// Mode flag
-$GLOBALS['DEMO_MODE'] = $conn ? false : true;
+// Connection successful!
+$GLOBALS['DEMO_MODE'] = false;
 
 // ========================================
 // HELPER FUNCTIONS
 // ========================================
 
-// Function to safely close connection
 if (!function_exists('closeConnection')) {
     function closeConnection($conn) {
         if ($conn) {
@@ -56,9 +94,12 @@ if (!function_exists('closeConnection')) {
     }
 }
 
-// Function to execute query and return statement
 if (!function_exists('executeQuery')) {
     function executeQuery($conn, $query, $params = array()) {
+        if (!$conn) {
+            die("<div style='color: red; padding: 10px;'>Error: No database connection available</div>");
+        }
+        
         $stmt = sqlsrv_query($conn, $query, $params);
         
         if ($stmt === false) {
@@ -71,7 +112,6 @@ if (!function_exists('executeQuery')) {
     }
 }
 
-// Function to get all rows from query
 if (!function_exists('getAllRows')) {
     function getAllRows($conn, $query, $params = array()) {
         $stmt = executeQuery($conn, $query, $params);
@@ -86,7 +126,6 @@ if (!function_exists('getAllRows')) {
     }
 }
 
-// Function to get single row
 if (!function_exists('getSingleRow')) {
     function getSingleRow($conn, $query, $params = array()) {
         $stmt = executeQuery($conn, $query, $params);
@@ -96,7 +135,6 @@ if (!function_exists('getSingleRow')) {
     }
 }
 
-// Function to format datetime for display
 if (!function_exists('formatDate')) {
     function formatDate($date) {
         if ($date instanceof DateTime) {

@@ -2,14 +2,18 @@
 require_once '../config.php';
 
 // ==========================
-// TEMP: Allow access without login
+// Get User Information
 // ==========================
 $user = null;
 
 if (isset($_SESSION['user_id'])) {
-    // Try to fetch from DB
     $user_id = $_SESSION['user_id'];
-    $sql = "SELECT * FROM users WHERE user_id = ?";
+    
+    // Specific column selection with full table path
+    $sql = "SELECT [user_id], [full_name], [email], [user_type], [room_number], [phone_number]
+            FROM [complaint_db].[dbo].[users] 
+            WHERE [user_id] = ?";
+    
     $params = array($user_id);
     $stmt = sqlsrv_query($conn, $sql, $params);
 
@@ -19,12 +23,12 @@ if (isset($_SESSION['user_id'])) {
     }
 }
 
-// Fallback: mock user for testing without login or DB
+// Fallback: mock user for testing
 if (!$user) {
     $user = [
         'full_name'    => $_SESSION['username'] ?? 'Guest User',
-        'room_number'  => $_SESSION['room_number'] ?? 'N/A',
-        'phone_number' => $_SESSION['phone_number'] ?? 'N/A',
+        'room_number'  => 'N/A',
+        'phone_number' => 'N/A',
     ];
 }
 
