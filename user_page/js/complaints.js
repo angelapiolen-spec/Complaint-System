@@ -126,7 +126,11 @@ function deleteComplaint(id, redirectPage = '') {
  * @param {number} complaintId - Complaint ID
  */
 function exportToPDF(complaintId) {
-    window.open('export_complaint.php?id=' + complaintId, '_blank');
+    let exportUrl = 'export_complaint.php?id=' + complaintId;
+    if (window.location.pathname.includes('/pages/')) {
+        exportUrl = '../export_complaint.php?id=' + complaintId;
+    }
+    window.open(exportUrl, '_blank');
 }
 
 /**

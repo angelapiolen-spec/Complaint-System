@@ -25,18 +25,21 @@ if (!empty($searchName)) {
     $adminParams[] = "%$searchName%";
 }
 
-// Sort by name
-if ($sortName == 'az') {
-    $adminQuery .= " ORDER BY full_name ASC";
+// Sort by name or date
+if ($sortDate != 'newest' && $sortDate != 'oldest') {
+    // Sort by name if no date sort specified
+    if ($sortName == 'az') {
+        $adminQuery .= " ORDER BY full_name ASC";
+    } else {
+        $adminQuery .= " ORDER BY full_name DESC";
+    }
 } else {
-    $adminQuery .= " ORDER BY full_name DESC";
-}
-
-// Override with date sort if needed
-if ($sortDate == 'newest') {
-    $adminQuery .= ", created_at DESC";
-} else {
-    $adminQuery .= ", created_at ASC";
+    // Sort by date (this takes priority)
+    if ($sortDate == 'newest') {
+        $adminQuery .= " ORDER BY created_at DESC";
+    } else {
+        $adminQuery .= " ORDER BY created_at ASC";
+    }
 }
 
 $admins = getAllRows($conn, $adminQuery, $adminParams);
@@ -57,18 +60,21 @@ if (!empty($filterRoom)) {
     $userParams[] = $filterRoom;
 }
 
-// Sort by name
-if ($sortName == 'az') {
-    $userQuery .= " ORDER BY full_name ASC";
+// Sort by name or date
+if ($sortDate != 'newest' && $sortDate != 'oldest') {
+    // Sort by name if no date sort specified
+    if ($sortName == 'az') {
+        $userQuery .= " ORDER BY full_name ASC";
+    } else {
+        $userQuery .= " ORDER BY full_name DESC";
+    }
 } else {
-    $userQuery .= " ORDER BY full_name DESC";
-}
-
-// Override with date sort if needed
-if ($sortDate == 'newest') {
-    $userQuery .= ", created_at DESC";
-} else {
-    $userQuery .= ", created_at ASC";
+    // Sort by date (this takes priority)
+    if ($sortDate == 'newest') {
+        $userQuery .= " ORDER BY created_at DESC";
+    } else {
+        $userQuery .= " ORDER BY created_at ASC";
+    }
 }
 
 $users = getAllRows($conn, $userQuery, $userParams);

@@ -75,9 +75,9 @@ function validateRoomNumber(room) {
         return 'Room number must be a 3-digit number';
     }
     const num = parseInt(trimmed, 10);
-    const valid = (num >= 101 && num <= 106) || (num >= 201 && num <= 206);
+    const valid = (num >= 101 && num <= 110) || (num >= 201 && num <= 210) || (num >= 301 && num <= 310) || (num >= 401 && num <= 410) || (num >= 501 && num <= 510);
     if (!valid) {
-        return 'Room number must be 101–106 or 201–206';
+        return 'Room number must be 101–110, 201–210, 301–310, 401–410, or 501–510';
     }
     return null;
 }

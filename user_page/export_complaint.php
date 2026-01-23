@@ -99,6 +99,7 @@ function getStatusColor($status) {
             font-family: 'Poppins', sans-serif;
             background: #f5f5f5;
             padding: 20px;
+            margin: 0;
         }
 
         .receipt-container {
@@ -107,15 +108,30 @@ function getStatusColor($status) {
             background: white;
             border-radius: 12px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            padding: 40px;
+            padding: 25px 30px;
             color: #0a1128;
+            page-break-after: avoid;
+        }
+
+        @media print {
+            .receipt-container {
+                max-width: 100%;
+                height: auto;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 20mm;
+            }
+            
+            .print-button {
+                display: none;
+            }
         }
 
         .receipt-header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 15px;
             border-bottom: 3px solid #3b82f6;
-            padding-bottom: 20px;
+            padding-bottom: 12px;
         }
 
         .logo {
@@ -145,7 +161,7 @@ function getStatusColor($status) {
         }
 
         .section {
-            margin-bottom: 30px;
+            margin-bottom: 15px;
         }
 
         .section-title {
@@ -154,16 +170,16 @@ function getStatusColor($status) {
             color: #0a1128;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            margin-bottom: 15px;
-            padding-bottom: 8px;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
             border-bottom: 2px solid #e5e7eb;
         }
 
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-            margin-bottom: 20px;
+            gap: 12px;
+            margin-bottom: 12px;
         }
 
         .info-item {
@@ -279,12 +295,13 @@ function getStatusColor($status) {
         }
 
         .footer {
-            margin-top: 40px;
-            padding-top: 20px;
+            margin-top: 15px;
+            padding-top: 10px;
             border-top: 2px solid #e5e7eb;
             text-align: center;
             color: #6b7280;
             font-size: 12px;
+            page-break-before: avoid;
         }
 
         .print-button {
@@ -310,22 +327,8 @@ function getStatusColor($status) {
         }
 
         @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-
-            .receipt-container {
-                box-shadow: none;
-                padding: 0;
-            }
-
             .print-button {
                 display: none;
-            }
-
-            .footer {
-                margin-top: 20px;
             }
         }
 
@@ -343,10 +346,44 @@ function getStatusColor($status) {
             }
         }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        function downloadPDF() {
+            // Hide the download button before generating PDF
+            const printButton = document.querySelector('.print-button');
+            printButton.style.display = 'none';
+            
+            const element = document.querySelector('.receipt-container');
+            const complaintId = '<?php echo htmlspecialchars($complaint['complaint_id']); ?>';
+            const filename = `Complaint_${complaintId}_${new Date().getTime()}.pdf`;
+            
+            const opt = {
+                margin: [8, 10, 8, 10],
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2,
+                    useCORS: true,
+                    letterRendering: true
+                },
+                jsPDF: { 
+                    unit: 'mm', 
+                    format: 'letter', 
+                    orientation: 'portrait'
+                },
+                pagebreak: { mode: 'avoid-all' }
+            };
+            
+            html2pdf().set(opt).from(element).save().then(function() {
+                // Show the button again after PDF is generated
+                printButton.style.display = 'block';
+            });
+        }
+    </script>
 </head>
 <body>
     <div class="print-button">
-        <button class="btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+        <button class="btn-print" onclick="downloadPDF()">⬇️ Download PDF</button>
     </div>
 
     <div class="receipt-container">
@@ -432,7 +469,7 @@ function getStatusColor($status) {
                         <div class="timeline-item">
                             <div class="timeline-dot"></div>
                             <div class="timeline-content">
-                                <div class="timeline-time"><?php echo date('M d, Y h:i A', strtotime($record['log_timestamp'])); ?></div>
+                                <div class="timeline-time"><?php echo ($record['log_timestamp'] instanceof DateTime) ? $record['log_timestamp']->format('M d, Y h:i A') : date('M d, Y h:i A', strtotime($record['log_timestamp'])); ?></div>
                                 <div class="timeline-message"><?php echo htmlspecialchars($record['log_message']); ?></div>
                             </div>
                         </div>

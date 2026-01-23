@@ -1,50 +1,64 @@
 <?php
 // Get filter values
-$filter_type = isset($_GET['type']) ? $_GET['type'] : '';
-$filter_month = isset($_GET['month']) ? $_GET['month'] : '';
-$filter_year = isset($_GET['year']) ? $_GET['year'] : '';
+$filter_type = isset($_GET['type']) ? trim($_GET['type']) : '';
+$filter_month = isset($_GET['month']) ? trim($_GET['month']) : '';
+$filter_year = isset($_GET['year']) ? trim($_GET['year']) : '';
 
-// Get ALL resolved complaints from database (SQLSRV)
+// Fetch resolved complaints with filters - SAME LOGIC AS user_front.php
+$user_id = $_SESSION['user_id'] ?? null;
 $db_complaints = [];
 
-// Query database for resolved complaints
-$user_id = $user['user_id'] ?? $user['id'] ?? null;
-
 if ($user_id) {
-    // ✅ FIXED: Added brackets and full table path
-    $sql = "SELECT [complaint_id], [user_id], [complaint_type], [description], [status], [created_date], [last_updated], [admin_notes]
-            FROM [complaint_db].[dbo].[complaints] 
-            WHERE [user_id] = ? AND [status] = 'resolved'";
+    // Use EXACT same query structure as user_front.php, just filter for Resolved status - JOIN with users to get current room_number and name
+    $sql = "SELECT c.[complaint_id], u.[room_number], u.[full_name] as [tenant_name], c.[complaint_type], c.[description], c.[status], c.[created_date], c.[last_updated] 
+            FROM [complaint_db].[dbo].[complaints] c 
+            LEFT JOIN [complaint_db].[dbo].[users] u ON c.[user_id] = u.[user_id]
+            WHERE c.[user_id] = ? AND c.[status] = 'Resolved'";
     $params = [$user_id];
 
-    if (!empty($filter_type)) {
+    if ($filter_type !== '') {
         $sql .= " AND [complaint_type] = ?";
         $params[] = $filter_type;
     }
 
-    if (!empty($filter_month)) {
+    if ($filter_month !== '') {
         // Convert month name to number (January = 1, February = 2, etc.)
-        $month_num = (int)date('m', strtotime($filter_month));
-        $sql .= " AND MONTH([created_date]) = ?";
-        $params[] = $month_num;
+        $months = ['january' => 1, 'february' => 2, 'march' => 3, 'april' => 4, 'may' => 5, 'june' => 6,
+                   'july' => 7, 'august' => 8, 'september' => 9, 'october' => 10, 'november' => 11, 'december' => 12];
+        $month_name = strtolower($filter_month);
+        $month_num = $months[$month_name] ?? null;
+        
+        if ($month_num) {
+            $sql .= " AND MONTH([created_date]) = ?";
+            $params[] = $month_num;
+        }
     }
 
-    if (!empty($filter_year)) {
+    if ($filter_year !== '') {
         $sql .= " AND YEAR([created_date]) = ?";
         $params[] = (int)$filter_year;
     }
 
     $sql .= " ORDER BY COALESCE([last_updated], [created_date]) DESC, [created_date] DESC";
-
+    
     $stmt = sqlsrv_query($conn, $sql, $params);
     if ($stmt !== false) {
         while ($row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC)) {
-            // Normalize datetime fields that may be DateTime objects
-            foreach (['created_date','last_updated'] as $dt) {
-                if (isset($row[$dt]) && $row[$dt] instanceof DateTime) {
-                    $row[$dt] = $row[$dt]->format('Y-m-d H:i:s');
+            // Fetch all records for this complaint - SAME AS user_front.php
+            $recordsQuery = "SELECT [log_message], [log_timestamp] 
+                             FROM [complaint_db].[dbo].[complaint_records] 
+                             WHERE [complaint_id] = ? 
+                             ORDER BY [log_timestamp] DESC";
+            $recordsStmt = sqlsrv_query($conn, $recordsQuery, [$row['complaint_id']]);
+            
+            $row['records'] = [];
+            if ($recordsStmt) {
+                while ($recordRow = sqlsrv_fetch_array($recordsStmt, SQLSRV_FETCH_ASSOC)) {
+                    $row['records'][] = $recordRow;
                 }
+                sqlsrv_free_stmt($recordsStmt);
             }
+            
             $db_complaints[] = $row;
         }
         sqlsrv_free_stmt($stmt);
@@ -213,51 +227,48 @@ $total_complaints = count($filtered_complaints);
             <?php else: ?>
                 <?php foreach($filtered_complaints as $complaint): ?>
                     <div class="complaint-card">
-                        <div class="card-header">
-                            <div>
-                                <span class="card-id"><?php echo htmlspecialchars($complaint['complaint_id']); ?></span>
-                                <div class="action-buttons">
-                                    <button class="action-btn delete" onclick="deleteComplaint('<?php echo htmlspecialchars($complaint['complaint_id']); ?>')">
-                                        <span class="material-symbols-rounded">delete</span>
-                                        Delete
-                                    </button>
-                                    <button class="action-btn export" onclick="exportToPDF('<?php echo htmlspecialchars($complaint['complaint_id']); ?>')">
-                                        <span class="material-symbols-rounded">download</span>
-                                        Export PDF
-                                    </button>
-                                </div>
+                        <div class="card-header" style="align-items: flex-start;">
+                            <div class="card-id"><?php echo htmlspecialchars($complaint['complaint_id']); ?></div>
+                            <div class="action-buttons" style="margin-left: 16px; align-items: center;">
+                                <button class="action-btn export" onclick="exportToPDF('<?php echo htmlspecialchars($complaint['complaint_id']); ?>')" style="white-space: nowrap;">
+                                    <span class="material-symbols-rounded">download</span>
+                                    Export PDF
+                                </button>
+                                <button class="action-btn delete" onclick="deleteComplaint('<?php echo htmlspecialchars($complaint['complaint_id']); ?>')" style="white-space: nowrap;">
+                                    <span class="material-symbols-rounded">delete</span>
+                                    Delete
+                                </button>
                             </div>
-                            <div style="text-align: right;">
-                                <div style="font-weight: 500; color: #0a1128;">🏠 Room <?php echo htmlspecialchars($user['room'] ?? $user['room_number'] ?? 'N/A'); ?></div>
-                                <div style="color: #6b7280; font-size: 14px;">👤 <?php echo htmlspecialchars($user['name'] ?? $user['full_name'] ?? 'User'); ?></div>
-                            </div>
+                        </div>
+                        
+                        <div class="card-info">
+                            <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number'] ?? 'N/A'); ?></span>
+                            <span>👤 <?php echo htmlspecialchars($complaint['tenant_name'] ?? 'User'); ?></span>
                         </div>
                         
                         <div class="type-badge"><?php echo ucfirst($complaint['complaint_type']); ?></div>
                         
                         <div class="card-description">
-                            <p><?php echo htmlspecialchars($complaint['description']); ?></p>
+                            <?php echo htmlspecialchars($complaint['description']); ?>
                         </div>
                         
                         <div class="card-date">
-                            📅 Submitted: <?php echo formatDate($complaint['created_date']); ?>
+                            📅 <?php echo formatDate($complaint['created_date']); ?>
                         </div>
                         
                         <div class="last-update" style="color: #66BB6A;">
-                            ✅ Updated: <?php echo formatDate($complaint['last_updated']); ?>
+                            ✅ Resolved: <?php echo formatDate($complaint['last_updated']); ?>
                         </div>
 
-                        <?php if(!empty($complaint['admin_notes'])): ?>
-                            <div class="records-title">Resolution Timeline</div>
+                        <?php if(!empty($complaint['records'])): ?>
+                            <div class="records-title">RECORDS</div>
                             <div class="record-logs-container">
-                                <?php 
-                                    $lines = explode("\n", trim((string)$complaint['admin_notes']));
-                                    foreach($lines as $line): if (trim($line)):
-                                ?>
+                                <?php foreach ($complaint['records'] as $record): ?>
                                     <div class="record-log">
-                                        <span class="log-message"><?php echo htmlspecialchars(trim($line)); ?></span>
+                                        <span class="log-timestamp"><?php echo formatDate($record['log_timestamp']); ?>:</span>
+                                        <span class="log-message"><?php echo htmlspecialchars($record['log_message']); ?></span>
                                     </div>
-                                <?php endif; endforeach; ?>
+                                <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
                     </div>

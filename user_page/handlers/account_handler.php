@@ -48,9 +48,14 @@ function handleUpdateProfile() {
         return ['success' => false, 'message' => 'Database connection failed'];
     }
 
-    // Validate room number: only 101-106 and 201-206 allowed
-    if (!preg_match('/^(10[1-6]|20[1-6])$/', $room_number)) {
-        return ['success' => false, 'message' => 'Invalid room number. Allowed: 101–106 or 201–206'];
+    // Validate phone: must be 11 digits starting with 09
+    if (!preg_match('/^09\d{9}$/', $phone_number)) {
+        return ['success' => false, 'message' => 'Phone number must be 11 digits and start with 09'];
+    }
+
+    // Validate room number: only 101-110, 201-210, 301-310, 401-410, 501-510 allowed
+    if (!preg_match('/^[1-5]0[0-9]$/', $room_number)) {
+        return ['success' => false, 'message' => 'Invalid room number. Allowed: 101–110, 201–210, 301–310, 401–410, or 501–510'];
     }
     
     // ✅ FIXED: Added brackets and full table path

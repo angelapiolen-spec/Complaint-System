@@ -45,14 +45,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         sendResponse('error', 'Invalid email format', 'login.php');
     }
 
-    // Check if phone number is 11 digits
-    if (!preg_match('/^\d{11}$/', $phone_number)) {
-        sendResponse('error', 'Phone number must be exactly 11 digits', 'login.php');
+    // Check if phone number is 11 digits starting with 09
+    if (!preg_match('/^09\d{9}$/', $phone_number)) {
+        sendResponse('error', 'Phone number must be 11 digits and start with 09', 'login.php');
     }
 
-    // Validate room number: only 101-106 and 201-206 allowed
-    if (!preg_match('/^(10[1-6]|20[1-6])$/', $room_number)) {
-        sendResponse('error', 'Allowed rooms: 101–106 or 201–206', null);
+    // Validate room number: only 101-110, 201-210, 301-310, 401-410, 501-510 allowed
+    if (!preg_match('/^[1-5]0[0-9]$/', $room_number)) {
+        sendResponse('error', 'Allowed rooms: 101–110, 201–210, 301–310, 401–410, or 501–510', null);
     }
 
     // ---------------- HASH PASSWORD ----------------

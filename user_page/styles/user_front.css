@@ -579,33 +579,6 @@ body {
     opacity: 1;
 }
 
-.action-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 12px;
-    border: 1px solid #4CAF50;
-    background: rgba(76, 175, 80, 0.2);
-    color: #4CAF50;
-    border-radius: 8px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    text-decoration: none;
-}
-
-.action-btn:hover {
-    background: #4CAF50;
-    color: white;
-    transform: scale(1.05);
-}
-
-.action-btn.export {
-    border-color: #4CAF50;
-    background: rgba(76, 175, 80, 0.2);
-    color: #4CAF50;
-}
-
 .card-id {
     display: inline-block;
     background: linear-gradient(135deg, #42a5f5, #2196F3);

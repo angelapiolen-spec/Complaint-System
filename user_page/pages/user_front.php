@@ -13,10 +13,11 @@ $filter_type = isset($_GET['type']) ? trim($_GET['type']) : '';
 $filter_month = isset($_GET['month']) ? trim($_GET['month']) : '';
 $filter_year = isset($_GET['year']) ? trim($_GET['year']) : '';
 
-// ✅ FIXED: Added brackets and full table path
-$sql = "SELECT [complaint_id], [room_number], [tenant_name], [complaint_type], [description], [status], [created_date], [last_updated] 
-        FROM [complaint_db].[dbo].[complaints] 
-        WHERE [user_id] = ?";
+// ✅ FIXED: Added brackets and full table path - JOIN with users to get current room_number and name
+$sql = "SELECT c.[complaint_id], u.[room_number], u.[full_name] as [tenant_name], c.[complaint_type], c.[description], c.[status], c.[created_date], c.[last_updated] 
+        FROM [complaint_db].[dbo].[complaints] c 
+        LEFT JOIN [complaint_db].[dbo].[users] u ON c.[user_id] = u.[user_id]
+        WHERE c.[user_id] = ?";
 $params = [$user_id];
 
 if ($filter_type !== '') {
@@ -42,7 +43,7 @@ if ($filter_year !== '') {
     $params[] = (int)$filter_year;
 }
 
-$sql .= " ORDER BY [created_date] DESC";
+$sql .= " ORDER BY COALESCE([last_updated], [created_date]) DESC, [created_date] DESC";
 $stmt = sqlsrv_query($conn, $sql, $params);
 
 if ($stmt === false) {
@@ -57,10 +58,39 @@ while ($row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC)) {
     if (!isset($complaints[$status_key])) {
         $complaints[$status_key] = [];
     }
+    
+    // Fetch all records for this complaint
+    $recordsQuery = "SELECT [log_message], [log_timestamp] 
+                     FROM [complaint_db].[dbo].[complaint_records] 
+                     WHERE [complaint_id] = ? 
+                     ORDER BY [log_timestamp] DESC";
+    $recordsStmt = sqlsrv_query($conn, $recordsQuery, [$row['complaint_id']]);
+    
+    $row['records'] = [];
+    if ($recordsStmt) {
+        while ($recordRow = sqlsrv_fetch_array($recordsStmt, SQLSRV_FETCH_ASSOC)) {
+            $row['records'][] = $recordRow;
+        }
+        sqlsrv_free_stmt($recordsStmt);
+    }
+    
     $complaints[$status_key][] = $row;
 }
 
 sqlsrv_free_stmt($stmt);
+
+// Get greeting based on time of day
+$hour = date('H');
+if ($hour >= 5 && $hour < 12) {
+    $greeting = "Good Morning";
+} elseif ($hour >= 12 && $hour < 18) {
+    $greeting = "Good Afternoon";
+} else {
+    $greeting = "Good Evening";
+}
+
+// Get user's name from session
+$user_name = isset($_SESSION['username']) ? $_SESSION['username'] : 'User';
 ?>
 <link rel="stylesheet" href="styles/user_front.css">
 
@@ -68,7 +98,7 @@ sqlsrv_free_stmt($stmt);
 <script src="../js/complaints.js"></script>
 
     <div class="main-content" data-page="user_front">
-    <h1 class="greeting">Good Morning, User!</h1>
+    <h1 class="greeting"><?php echo htmlspecialchars($greeting . ', ' . $user_name . '!'); ?></h1>
         <p class="subtitle">Hi there! Welcome to Complaint Desk where service meets responsibility.</p>
 
         <!-- Enhanced Submit Complaint Modal -->
@@ -234,6 +264,18 @@ sqlsrv_free_stmt($stmt);
                             <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
                             <div class="card-date">📅 <?php echo $complaint['created_date']->format('M d, Y h:i A'); ?></div>
                             <div class="last-update">📝 Updated: <?php echo $complaint['last_updated']->format('M d, Y h:i A'); ?></div>
+                            
+                            <?php if (count($complaint['records']) > 0): ?>
+                            <div class="records-title">RECORDS</div>
+                            <div class="record-logs-container">
+                                <?php foreach ($complaint['records'] as $record): ?>
+                                <div class="record-log">
+                                    <span class="log-timestamp"><?php echo $record['log_timestamp']->format('M d, Y h:i A'); ?>:</span>
+                                    <span class="log-message"><?php echo htmlspecialchars($record['log_message']); ?></span>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <?php endif; ?>
                         </div>
                         <?php endforeach; ?>
                         <?php if (empty($complaints['in_progress'])): ?>
@@ -270,6 +312,18 @@ sqlsrv_free_stmt($stmt);
                             <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
                             <div class="card-date">📅 <?php echo $complaint['created_date']->format('M d, Y h:i A'); ?></div>
                             <div class="last-update" style="color: #66BB6A;">✅ Resolved: <?php echo $complaint['last_updated']->format('M d, Y h:i A'); ?></div>
+                            
+                            <?php if (count($complaint['records']) > 0): ?>
+                            <div class="records-title">RECORDS</div>
+                            <div class="record-logs-container">
+                                <?php foreach ($complaint['records'] as $record): ?>
+                                <div class="record-log">
+                                    <span class="log-timestamp"><?php echo $record['log_timestamp']->format('M d, Y h:i A'); ?>:</span>
+                                    <span class="log-message"><?php echo htmlspecialchars($record['log_message']); ?></span>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <?php endif; ?>
                         </div>
                         <?php endforeach; ?>
                         <?php if (empty($complaints['resolved'])): ?>
@@ -427,14 +481,15 @@ sqlsrv_free_stmt($stmt);
 
     function updateGreeting() {
         const hour = new Date().getHours();
+        const userName = "<?php echo htmlspecialchars($user_name); ?>";
         let greeting;
 
         if (hour >= 5 && hour < 12) {
-            greeting = "Good Morning, User!";
+            greeting = "Good Morning, " + userName + "!";
         } else if (hour >= 12 && hour < 18) {
-            greeting = "Good Afternoon, User!";
+            greeting = "Good Afternoon, " + userName + "!";
         } else {
-            greeting = "Good Evening, User!";
+            greeting = "Good Evening, " + userName + "!";
         }
 
         const greetingElement = document.querySelector('.greeting');

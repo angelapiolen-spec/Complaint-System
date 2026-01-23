@@ -8,6 +8,19 @@ require_once __DIR__ . '/../../db_config.php';
 // FETCH STATISTICS FROM DATABASE
 // ========================================
 
+// Get admin's name from session
+$admin_name = isset($_SESSION['username']) ? $_SESSION['username'] : 'Admin';
+
+// Get greeting based on time of day
+$hour = date('H');
+if ($hour >= 5 && $hour < 12) {
+    $greeting = "Good Morning";
+} elseif ($hour >= 12 && $hour < 18) {
+    $greeting = "Good Afternoon";
+} else {
+    $greeting = "Good Evening";
+}
+
 // 1. Total ALL Complaints
 $allQuery = "SELECT COUNT(*) as total FROM complaints";
 $allResult = getSingleRow($conn, $allQuery);
@@ -48,7 +61,7 @@ function getComplaintRecords($conn, $complaintId) {
 ?>
 
 <div class="main-content">
-    <h1 class="greeting">Good Morning, Admin!</h1>
+    <h1 class="greeting"><?php echo htmlspecialchars($greeting . ', ' . $admin_name . '!'); ?></h1>
     <p class="subtitle">Welcome to your complaint management dashboard</p>
 
     <h2 class="section-title">Summary</h2>
@@ -194,14 +207,15 @@ function getComplaintRecords($conn, $complaintId) {
 <script>
     function updateGreeting() {
         const hour = new Date().getHours();
+        const adminName = "<?php echo htmlspecialchars($admin_name); ?>";
         let greeting;
 
         if (hour >= 5 && hour < 12) {
-            greeting = "Good Morning, Admin!";
+            greeting = "Good Morning, " + adminName + "!";
         } else if (hour >= 12 && hour < 18) {
-            greeting = "Good Afternoon, Admin!";
+            greeting = "Good Afternoon, " + adminName + "!";
         } else {
-            greeting = "Good Evening, Admin!";
+            greeting = "Good Evening, " + adminName + "!";
         }
 
         const greetingElement = document.querySelector('.greeting');

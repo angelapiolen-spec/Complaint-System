@@ -46,9 +46,9 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit();
 }
 
-// Validate phone (11 digits)
-if (!preg_match('/^\d{11}$/', $phone)) {
-    echo json_encode(['success' => false, 'message' => 'Phone number must be exactly 11 digits']);
+// Validate phone (11 digits starting with 09)
+if (!preg_match('/^09\d{9}$/', $phone)) {
+    echo json_encode(['success' => false, 'message' => 'Phone number must be 11 digits and start with 09']);
     exit();
 }
 

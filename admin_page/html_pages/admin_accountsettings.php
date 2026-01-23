@@ -298,9 +298,9 @@ sqlsrv_close($conn);
         if (!phone || phone.trim().length === 0) {
             return 'Phone number is required';
         }
-        // 11-digit Philippine phone number
-        if (!/^\d{11}$/.test(phone)) {
-            return 'Phone number must be exactly 11 digits';
+        // 11-digit Philippine phone number starting with 09
+        if (!/^09\d{9}$/.test(phone)) {
+            return 'Phone number must start with 09 and be 11 digits total';
         }
         return null;
     }
@@ -391,7 +391,7 @@ sqlsrv_close($conn);
         }
 
         // Send AJAX request to update profile
-        fetch('update_profile.php', {
+        fetch('./update_profile.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

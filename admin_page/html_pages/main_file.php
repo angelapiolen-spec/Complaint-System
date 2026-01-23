@@ -21,10 +21,10 @@
         </div>
 
         <nav class="nav-menu">
-            <a href="../html_pages/dashboard.php" class="nav-link">Dashboard</a>
-            <a href="../html_pages/manage_complaints.php" class="nav-link">Manage Complaints</a>
-            <a href="../html_pages/manage_users.php" class="nav-link">Manage Users</a>
-            <a href="http://localhost/Complaint-System/admin_page/html_pages/admin_accountsettings.php" class="nav-link">Account Settings</a>
+            <a href="dashboard.php" class="nav-link">Dashboard</a>
+            <a href="manage_complaints.php" class="nav-link">Manage Complaints</a>
+            <a href="manage_users.php" class="nav-link">Manage Users</a>
+            <a href="admin_accountsettings.php" class="nav-link">Account Settings</a>
         </nav>
 
 

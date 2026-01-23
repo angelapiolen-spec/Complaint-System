@@ -8,10 +8,10 @@ $filter_month = isset($_GET['month']) ? $_GET['month'] : '';
 $filter_year = isset($_GET['year']) ? $_GET['year'] : '';
 $filter_room = isset($_GET['room']) ? $_GET['room'] : '';
 
-// Base queries with filters
-$pendingQuery = "SELECT * FROM complaints WHERE status = 'Pending'";
-$inProgressQuery = "SELECT * FROM complaints WHERE status = 'In Progress'";
-$resolvedQuery = "SELECT * FROM complaints WHERE status = 'Resolved'";
+// Base queries with filters - JOIN with users table to get current room_number and name
+$pendingQuery = "SELECT c.complaint_id, c.user_id, c.complaint_type, c.description, c.status, c.created_date, c.last_updated, c.resolved_date, u.room_number, u.full_name as tenant_name FROM complaints c LEFT JOIN users u ON c.user_id = u.user_id WHERE c.status = 'Pending'";
+$inProgressQuery = "SELECT c.complaint_id, c.user_id, c.complaint_type, c.description, c.status, c.created_date, c.last_updated, c.resolved_date, u.room_number, u.full_name as tenant_name FROM complaints c LEFT JOIN users u ON c.user_id = u.user_id WHERE c.status = 'In Progress'";
+$resolvedQuery = "SELECT c.complaint_id, c.user_id, c.complaint_type, c.description, c.status, c.created_date, c.last_updated, c.resolved_date, u.room_number, u.full_name as tenant_name FROM complaints c LEFT JOIN users u ON c.user_id = u.user_id WHERE c.status = 'Resolved'";
 
 // Build filter conditions
 $conditions = [];
@@ -59,7 +59,7 @@ $resolvedComplaints = empty($params) ? getAllRows($conn, $resolvedQuery) : getAl
 
 // Function to get records for a complaint
 function getComplaintRecords($conn, $complaintId) {
-    $query = "SELECT * FROM complaint_records WHERE complaint_id = ? ORDER BY log_timestamp ASC";
+    $query = "SELECT * FROM complaint_records WHERE complaint_id = ? ORDER BY log_timestamp DESC";
     return getAllRows($conn, $query, array($complaintId));
 }
 ?>
@@ -321,7 +321,7 @@ function getComplaintRecords($conn, $complaintId) {
                             <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number']); ?></span>
                             <span>👤 <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
                         </div>
-                        <div class="type-badge"><?php echo htmlspecialchars($complaint['complaint_type']); ?></div>
+                        <div class="type-badge"><?php echo htmlspecialchars(ucwords($complaint['complaint_type'])); ?></div>
                         <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
                         <div class="card-date">📅 <?php echo formatDate($complaint['created_date']); ?></div>
                     </div>
@@ -351,7 +351,7 @@ function getComplaintRecords($conn, $complaintId) {
                             <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number']); ?></span>
                             <span>👤 <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
                         </div>
-                        <div class="type-badge"><?php echo htmlspecialchars($complaint['complaint_type']); ?></div>
+                        <div class="type-badge"><?php echo htmlspecialchars(ucwords($complaint['complaint_type'])); ?></div>
                         <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
                         <div class="card-date">📅 <?php echo formatDate($complaint['created_date']); ?></div>
                         <?php if ($complaint['last_updated']): ?>
@@ -406,7 +406,7 @@ function getComplaintRecords($conn, $complaintId) {
                             <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number']); ?></span>
                             <span>👤 <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
                         </div>
-                        <div class="type-badge"><?php echo htmlspecialchars($complaint['complaint_type']); ?></div>
+                        <div class="type-badge"><?php echo htmlspecialchars(ucwords($complaint['complaint_type'])); ?></div>
                         <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
                         <div class="card-date">📅 <?php echo formatDate($complaint['created_date']); ?></div>
                         <?php if ($complaint['resolved_date']): ?>

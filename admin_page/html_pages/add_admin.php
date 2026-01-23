@@ -20,6 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
+    // Validate phone: must be 11 digits starting with 09
+    if (!preg_match('/^09\d{9}$/', $phone)) {
+        header("Location: manage_users.php?error=invalid_phone");
+        exit();
+    }
+
     // Check if email already exists
     $checkEmailQuery = "SELECT user_id FROM users WHERE email = ?";
     $existingUser = getSingleRow($conn, $checkEmailQuery, array($email));
