@@ -55,7 +55,7 @@ $resolvedComplaints = getAllRows($conn, "SELECT TOP 5 * FROM complaints WHERE st
 
 // Function to get records
 function getComplaintRecords($conn, $complaintId) {
-    $query = "SELECT * FROM complaint_records WHERE complaint_id = ? ORDER BY log_timestamp ASC";
+    $query = "SELECT * FROM complaint_records WHERE complaint_id = ? ORDER BY log_timestamp DESC";
     return getAllRows($conn, $query, array($complaintId));
 }
 ?>
@@ -107,7 +107,7 @@ function getComplaintRecords($conn, $complaintId) {
                             <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number']); ?></span>
                             <span>👤 <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
                         </div>
-                        <div class="type-badge"><?php echo htmlspecialchars($complaint['complaint_type']); ?></div>
+                        <div class="type-badge"><?php echo htmlspecialchars(ucwords(strtolower($complaint['complaint_type']))); ?></div>
                         <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
                         <div class="card-date">📅 <?php echo formatDate($complaint['created_date']); ?></div>
                     </div>
@@ -135,7 +135,7 @@ function getComplaintRecords($conn, $complaintId) {
                             <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number']); ?></span>
                             <span>👤 <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
                         </div>
-                        <div class="type-badge"><?php echo htmlspecialchars($complaint['complaint_type']); ?></div>
+                        <div class="type-badge"><?php echo htmlspecialchars(ucwords(strtolower($complaint['complaint_type']))); ?></div>
                         <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
                         <div class="card-date">📅 <?php echo formatDate($complaint['created_date']); ?></div>
                         <?php if ($complaint['last_updated']): ?>
@@ -178,7 +178,7 @@ function getComplaintRecords($conn, $complaintId) {
                             <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number']); ?></span>
                             <span>👤 <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
                         </div>
-                        <div class="type-badge"><?php echo htmlspecialchars($complaint['complaint_type']); ?></div>
+                        <div class="type-badge"><?php echo htmlspecialchars(ucwords(strtolower($complaint['complaint_type']))); ?></div>
                         <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
                         <div class="card-date">📅 <?php echo formatDate($complaint['created_date']); ?></div>
                         <?php if ($complaint['resolved_date']): ?>
