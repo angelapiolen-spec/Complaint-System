@@ -173,11 +173,8 @@ function validateSignup() {
   if (phone === "") {
     showError("signup-phone", "Phone number is required");
     valid = false;
-  } else if (!/^\d+$/.test(phone)) {
-    showError("signup-phone", "Phone number must contain only digits");
-    valid = false;
-  } else if (phone.length !== 11) {
-    showError("signup-phone", "Phone number must be exactly 11 digits");
+  } else if (!/^09\d{9}$/.test(phone)) {
+    showError("signup-phone", "Phone number must be 11 digits and start with 09");
     valid = false;
   }
   
@@ -189,20 +186,20 @@ function validateSignup() {
     valid = false;
   } else {
     const num = parseInt(room, 10);
-    const allowed = (num >= 101 && num <= 106) || (num >= 201 && num <= 206);
+    const allowed = (num >= 101 && num <= 110) || (num >= 201 && num <= 210) || (num >= 301 && num <= 310) || (num >= 401 && num <= 410) || (num >= 501 && num <= 510);
     if (!allowed) {
-      showError("signup-room", "Allowed rooms: 101–106 or 201–206");
+      showError("signup-room", "Allowed rooms: 101–110, 201–210, 301–310, 401–410, or 501–510");
       valid = false;
     }
   }
 
   if (!valid) {
-    return;
+    return false;
   }
 
   // Send to backend
   const formData = new FormData();
-  formData.append('full_name', name);
+  formData.append('username', name);
   formData.append('email', email);
   formData.append('password', pass);
   formData.append('phone_number', phone);
@@ -212,7 +209,8 @@ function validateSignup() {
     method: 'POST',
     body: formData,
     headers: {
-      'Accept': 'application/json'
+      'Accept': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest'
     }
   })
   .then(response => response.json())
@@ -221,10 +219,12 @@ function validateSignup() {
       alert('Account created successfully!');
       window.location.href = data.redirect;
     } else {
-      if (data.message.includes('Email')) {
+      if (data.message.includes('Email') || data.message.includes('email')) {
         showError("signup-email", data.message);
       } else if (data.message.includes('Room') || data.message.includes('room')) {
         showError("signup-room", data.message);
+      } else if (data.message.includes('Phone') || data.message.includes('phone')) {
+        showError("signup-phone", data.message);
       } else {
         alert(data.message);
       }
@@ -233,6 +233,8 @@ function validateSignup() {
   .catch(error => {
     alert('Error: ' + error);
   });
+
+  return false;
 }
 
 function validateForgotPassword() {

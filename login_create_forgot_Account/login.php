@@ -74,27 +74,31 @@
             <div class="form-group">
               <label for="signup-name">Full Name</label>
               <input type="text" id="signup-name" name="username" placeholder="Enter your full name" required />
+              <p class="error-message" id="signup-name-error"></p>
             </div>
 
             <div class="form-group">
               <label for="signup-email">Email</label>
               <input type="email" id="signup-email" name="email" placeholder="Enter your email" required />
+              <p class="error-message" id="signup-email-error"></p>
             </div>
 
             <div class="form-group">
               <label for="signup-password">Password</label>
               <input type="password" id="signup-password" name="password" placeholder="Create a password" required />
+              <p class="error-message" id="signup-password-error"></p>
             </div>
 
             <div class="form-group">
               <label for="signup-phone">Phone Number</label>
               <input type="tel" id="signup-phone" name="phone_number" placeholder="Enter 11-digit phone number" required />
-              <p class="error-message" id="phone-error"></p>
+              <p class="error-message" id="signup-phone-error"></p>
             </div>
 
             <div class="form-group">
               <label for="signup-room">Room Number</label>
               <input type="text" id="signup-room" name="room_number" placeholder="Enter your room number" required />
+              <p class="error-message" id="signup-room-error"></p>
             </div>
             
             <button type="submit" class="submit-btn">Create Account</button>
@@ -110,28 +114,6 @@
   </div>
 
   <!-- ==================== JAVASCRIPT ==================== -->
-  <script>
-    // Toggle Login â†” Signup
-    function toggleForms() {
-      document.getElementById("loginForm").classList.toggle("active");
-      document.getElementById("signupForm").classList.toggle("active");
-      document.getElementById("phone-error").textContent = '';
-    }
-
-    // Validate signup form
-    function validateSignup() {
-      const phone = document.getElementById("signup-phone").value;
-      const errorElement = document.getElementById("phone-error");
-      
-      // Check if phone number is exactly 11 digits
-      if (!/^\d{11}$/.test(phone)) {
-        errorElement.textContent = "Phone number must be exactly 11 digits";
-        return false;
-      }
-      
-      errorElement.textContent = "";
-      return true;
-    }
-  </script>
+  <script src="javascript.js"></script>
 </body>
 </html>

@@ -2,9 +2,7 @@
 require "../config.php";
 
 // ---------------- RESPONSE HELPER ----------------
-$accept = $_SERVER['HTTP_ACCEPT'] ?? '';
-$xhr = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
-$wantsJson = $xhr || stripos($accept, 'application/json') !== false || isset($_POST['ajax']);
+$wantsJson = true; // Always respond with JSON to keep UI inline (no popups)
 
 function sendResponse($status, $message, $redirect = null) {
     global $wantsJson;
