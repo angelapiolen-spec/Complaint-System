@@ -224,12 +224,12 @@ $user_name = isset($_SESSION['username']) ? $_SESSION['username'] : 'User';
                                 </button>
                             </div>
                             <div class="card-info">
-                                <span>Room: <?php echo htmlspecialchars($complaint['room_number']); ?></span>
-                                <span>Tenant: <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
+                                <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number']); ?></span>
+                                <span>👤 <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
                             </div>
                             <div class="type-badge"><?php echo ucfirst(htmlspecialchars($complaint['complaint_type'])); ?></div>
                             <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
-                            <div class="card-date">Created: <?php echo $complaint['created_date']->format('M d, Y h:i A'); ?></div>
+                            <div class="card-date">📅 <?php echo $complaint['created_date']->format('M d, Y h:i A'); ?></div>
                         </div>
                         <?php endforeach; ?>
                         <?php if (empty($complaints['pending'])): ?>
@@ -257,13 +257,13 @@ $user_name = isset($_SESSION['username']) ? $_SESSION['username'] : 'User';
                                 </button>
                             </div>
                             <div class="card-info">
-                                <span>Room: <?php echo htmlspecialchars($complaint['room_number']); ?></span>
-                                <span>Tenant: <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
+                                <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number']); ?></span>
+                                <span>👤 <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
                             </div>
                             <div class="type-badge"><?php echo ucfirst(htmlspecialchars($complaint['complaint_type'])); ?></div>
                             <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
-                            <div class="card-date">Created: <?php echo $complaint['created_date']->format('M d, Y h:i A'); ?></div>
-                            <div class="last-update">Updated: <?php echo $complaint['last_updated']->format('M d, Y h:i A'); ?></div>
+                            <div class="card-date">📅 <?php echo $complaint['created_date']->format('M d, Y h:i A'); ?></div>
+                            <div class="last-update">📝 Updated: <?php echo $complaint['last_updated']->format('M d, Y h:i A'); ?></div>
                             
                             <?php if (count($complaint['records']) > 0): ?>
                             <div class="records-title">RECORDS</div>
@@ -305,13 +305,13 @@ $user_name = isset($_SESSION['username']) ? $_SESSION['username'] : 'User';
                             </div>
 
                             <div class="card-info">
-                                <span>Room: <?php echo htmlspecialchars($complaint['room_number']); ?></span>
-                                <span>Tenant: <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
+                                <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number']); ?></span>
+                                <span>👤 <?php echo htmlspecialchars($complaint['tenant_name']); ?></span>
                             </div>
                             <div class="type-badge"><?php echo ucfirst(htmlspecialchars($complaint['complaint_type'])); ?></div>
                             <div class="card-description"><?php echo htmlspecialchars($complaint['description']); ?></div>
-                            <div class="card-date">Created: <?php echo $complaint['created_date']->format('M d, Y h:i A'); ?></div>
-                            <div class="last-update" style="color: #66BB6A;">Resolved: <?php echo $complaint['last_updated']->format('M d, Y h:i A'); ?></div>
+                            <div class="card-date">📅 <?php echo $complaint['created_date']->format('M d, Y h:i A'); ?></div>
+                            <div class="last-update" style="color: #66BB6A;">✅ Resolved: <?php echo $complaint['last_updated']->format('M d, Y h:i A'); ?></div>
                             
                             <?php if (count($complaint['records']) > 0): ?>
                             <div class="records-title">RECORDS</div>

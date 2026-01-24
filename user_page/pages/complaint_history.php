@@ -233,8 +233,8 @@ $total_complaints = count($filtered_complaints);
                         </div>
                         
                         <div class="card-info">
-                            <span>Room: <?php echo htmlspecialchars($complaint['room_number'] ?? 'N/A'); ?></span>
-                            <span>Tenant: <?php echo htmlspecialchars($complaint['tenant_name'] ?? 'User'); ?></span>
+                            <span>🏠 Room <?php echo htmlspecialchars($complaint['room_number'] ?? 'N/A'); ?></span>
+                            <span>👤 <?php echo htmlspecialchars($complaint['tenant_name'] ?? 'User'); ?></span>
                         </div>
                         
                         <div class="type-badge"><?php echo ucfirst($complaint['complaint_type']); ?></div>
@@ -244,11 +244,11 @@ $total_complaints = count($filtered_complaints);
                         </div>
                         
                         <div class="card-date">
-                            Date: <?php echo formatDate($complaint['created_date']); ?>
+                            📅 <?php echo formatDate($complaint['created_date']); ?>
                         </div>
                         
                         <div class="last-update" style="color: #66BB6A;">
-                            Resolved: <?php echo formatDate($complaint['last_updated']); ?>
+                            ✅ Resolved: <?php echo formatDate($complaint['last_updated']); ?>
                         </div>
 
                         <?php if(!empty($complaint['records'])): ?>
