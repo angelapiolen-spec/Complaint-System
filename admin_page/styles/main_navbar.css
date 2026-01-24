@@ -144,7 +144,7 @@ body {
         transition: transform 0.3s ease;
     }
 
-    .nav-menu.open {   /* ✅ match JS toggle() */
+    .nav-menu.open {   /* matches the toggle state set by JavaScript */
         transform: translateX(0);
     }
 

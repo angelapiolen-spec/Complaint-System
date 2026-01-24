@@ -17,7 +17,7 @@ $user = [
 if (isset($_SESSION['user_id'])) {
     $user_id = $_SESSION['user_id'];
     
-    // ✅ FIXED: Added brackets and full table path
+    // Retrieve user account information with proper column references
     $sql = "SELECT [user_id], [full_name], [email], [phone_number], [room_number], [created_at] 
             FROM [complaint_db].[dbo].[users] 
             WHERE [user_id] = ?";

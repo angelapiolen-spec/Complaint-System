@@ -27,7 +27,7 @@ if (empty($description) || strlen($description) < 10) {
     exit;
 }
 
-// ✅ FIXED: Get user's room number with brackets and full path
+// Retrieve user's room number and name from the database
 $room_sql = "SELECT [room_number], [full_name] 
              FROM [complaint_db].[dbo].[users] 
              WHERE [user_id] = ?";
@@ -36,7 +36,7 @@ $user_data = sqlsrv_fetch_array($room_stmt, SQLSRV_FETCH_ASSOC);
 $room_number = $user_data['room_number'] ?? 'Unknown';
 $full_name = $user_data['full_name'] ?? 'User';
 
-// ✅ FIXED: Generate next complaint ID with full path
+// Generate the next available complaint ID by finding the maximum ID and incrementing
 $next_sql = "SELECT ISNULL(MAX(TRY_CONVERT(INT, SUBSTRING([complaint_id], 2, 50))), 0) + 1 AS next_num 
              FROM [complaint_db].[dbo].[complaints] WITH (UPDLOCK, HOLDLOCK)";
 $next_stmt = sqlsrv_query($conn, $next_sql);
@@ -53,7 +53,7 @@ $generatedId = 'C' . $next_num;
 // Begin transaction to prevent race conditions
 sqlsrv_begin_transaction($conn);
 
-// ✅ FIXED: Insert complaint with brackets and full path
+// Insert the new complaint record into the database with all required information
 $insert_sql = "INSERT INTO [complaint_db].[dbo].[complaints] 
                ([complaint_id], [user_id], [room_number], [tenant_name], [complaint_type], [description], [status], [created_date], [last_updated]) 
                VALUES (?, ?, ?, ?, ?, ?, ?, GETDATE(), GETDATE())";
@@ -67,7 +67,7 @@ $params = [
     'pending'
 ];
 
-// ✅ FIXED: Check if complaint_id exists with brackets and full path
+// Check if the generated complaint ID already exists in the database to avoid duplicates
 $exists_sql = "SELECT 1 
                FROM [complaint_db].[dbo].[complaints] WITH (UPDLOCK, HOLDLOCK) 
                WHERE [complaint_id] = ?";

@@ -58,9 +58,9 @@ function handleUpdateProfile() {
         return ['success' => false, 'message' => 'Invalid room number. Allowed: 101–110, 201–210, 301–310, 401–410, or 501–510'];
     }
     
-    // ✅ FIXED: Added brackets and full table path
-    $sql = "UPDATE [complaint_db].[dbo].[users] 
-            SET [full_name] = ?, [email] = ?, [phone_number] = ?, [room_number] = ? 
+    // Update user profile information in the database with proper column references
+    $sql = "UPDATE [complaint_db].[dbo].[users]
+            SET [full_name] = ?, [email] = ?, [phone_number] = ?, [room_number] = ?
             WHERE [user_id] = ?";
     $params = array($full_name, $email, $phone_number, $room_number, $user_id);
     
@@ -92,7 +92,7 @@ function handleChangePassword() {
         return ['success' => false, 'message' => 'Database connection failed'];
     }
     
-    // ✅ FIXED: Added brackets and full table path
+    // Retrieve the user's current password hash for verification
     $sql = "SELECT [password] 
             FROM [complaint_db].[dbo].[users] 
             WHERE [user_id] = ?";
@@ -118,9 +118,9 @@ function handleChangePassword() {
     // Hash new password
     $hashed_password = password_hash($new_password, PASSWORD_BCRYPT);
     
-    // ✅ FIXED: Added brackets and full table path
-    $sql = "UPDATE [complaint_db].[dbo].[users] 
-            SET [password] = ? 
+    // Update the user's password with the new hashed value
+    $sql = "UPDATE [complaint_db].[dbo].[users]
+            SET [password] = ?
             WHERE [user_id] = ?";
     $params = array($hashed_password, $user_id);
     
@@ -147,7 +147,7 @@ function handleGetComplaintCount() {
         return ['success' => true, 'count' => 0];
     }
     
-    // ✅ FIXED: Added brackets and full table path
+    // Get the total count of complaints for the user
     $sql = "SELECT COUNT(*) as count 
             FROM [complaint_db].[dbo].[complaints] 
             WHERE [user_id] = ?";
