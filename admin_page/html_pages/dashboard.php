@@ -1,3 +1,7 @@
+<?php
+// Protect page and start session before any output
+require_once __DIR__ . '/session_check.php';
+?>
 <link rel="stylesheet" href="../styles/dashboard.css">
 
 <?php 
@@ -21,8 +25,8 @@ if ($hour >= 5 && $hour < 12) {
     $greeting = "Good Evening";
 }
 
-// 1. Total ALL Complaints
-$allQuery = "SELECT COUNT(*) as total FROM complaints";
+// 1. Total ALL
+$allQuery = "SELECT COUNT(*) as total FROM complaints WHERE status IN ('Pending', 'In Progress', 'Resolved')";
 $allResult = getSingleRow($conn, $allQuery);
 $totalAll = $allResult ? $allResult['total'] : 0;
 
@@ -47,11 +51,11 @@ $recentResult = getSingleRow($conn, $recentQuery);
 $totalRecent = $recentResult ? $recentResult['total'] : 0;
 
 // ========================================
-// FETCH RECENT COMPLAINTS FOR KANBAN
+// FETCH ALL COMPLAINTS FOR KANBAN (aligned with Manage Complaints)
 // ========================================
-$pendingComplaints = getAllRows($conn, "SELECT TOP 5 * FROM complaints WHERE status = 'Pending' ORDER BY created_date DESC");
-$inProgressComplaints = getAllRows($conn, "SELECT TOP 5 * FROM complaints WHERE status = 'In Progress' ORDER BY last_updated DESC");
-$resolvedComplaints = getAllRows($conn, "SELECT TOP 5 * FROM complaints WHERE status = 'Resolved' ORDER BY resolved_date DESC");
+$pendingComplaints = getAllRows($conn, "SELECT c.*, u.room_number, u.full_name AS tenant_name FROM complaints c LEFT JOIN users u ON c.user_id = u.user_id WHERE c.status = 'Pending' ORDER BY c.created_date DESC");
+$inProgressComplaints = getAllRows($conn, "SELECT c.*, u.room_number, u.full_name AS tenant_name FROM complaints c LEFT JOIN users u ON c.user_id = u.user_id WHERE c.status = 'In Progress' ORDER BY c.last_updated DESC");
+$resolvedComplaints = getAllRows($conn, "SELECT c.*, u.room_number, u.full_name AS tenant_name FROM complaints c LEFT JOIN users u ON c.user_id = u.user_id WHERE c.status = 'Resolved' ORDER BY c.resolved_date DESC");
 
 // Function to get records
 function getComplaintRecords($conn, $complaintId) {
@@ -94,7 +98,7 @@ function getComplaintRecords($conn, $complaintId) {
         <div class="kanban-column">
             <div class="kanban-header pending">
                 <h3>Pending</h3>
-                <span class="column-count"><?php echo count($pendingComplaints); ?></span>
+                <span class="column-count"><?php echo $totalPending; ?></span>
             </div>
             <div class="kanban-cards">
                 <?php if(empty($pendingComplaints)): ?>
@@ -120,7 +124,7 @@ function getComplaintRecords($conn, $complaintId) {
         <div class="kanban-column">
             <div class="kanban-header progress">
                 <h3>In Progress</h3>
-                <span class="column-count"><?php echo count($inProgressComplaints); ?></span>
+                <span class="column-count"><?php echo $totalProgress; ?></span>
             </div>
             <div class="kanban-cards">
                 <?php if(empty($inProgressComplaints)): ?>
@@ -163,7 +167,7 @@ function getComplaintRecords($conn, $complaintId) {
         <div class="kanban-column">
             <div class="kanban-header resolved">
                 <h3>Resolved</h3>
-                <span class="column-count"><?php echo count($resolvedComplaints); ?></span>
+                <span class="column-count"><?php echo $totalResolved; ?></span>
             </div>
             <div class="kanban-cards">
                 <?php if(empty($resolvedComplaints)): ?>
